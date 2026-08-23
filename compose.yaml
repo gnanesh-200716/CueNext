@@ -1,7 +1,8 @@
 services:
-
   backend:
-    image: cinematch-backend:latest
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: cinematch-backend
     ports:
       - "8000:8000"
@@ -9,7 +10,9 @@ services:
       - ./backend/.env
 
   frontend:
-    image: cinematch-frontend:latest
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
     container_name: cinematch-frontend
     ports:
       - "5173:5173"
