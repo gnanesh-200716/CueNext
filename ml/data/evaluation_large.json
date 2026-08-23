@@ -1,0 +1,33 @@
+{
+    "Dune": [
+        "Avatar",
+        "Planet of the Apes",
+        "Silent Running"
+    ],
+
+    "The Dark Knight": [
+        "The Dark Knight Rises",
+        "Batman Begins",
+        "Batman Returns",
+        "Batman"
+    ],
+
+    "Interstellar": [
+        "Silent Running",
+        "2001: A Space Odyssey",
+        "Mission to Mars",
+        "Armageddon"
+    ],
+
+    "Inception": [
+        "The Matrix",
+        "The Prestige"
+    ],
+
+    "The Matrix": [
+        "The Matrix Revolutions",
+        "The Matrix Reloaded",
+        "eXistenZ",
+        "The Thirteenth Floor"
+    ]
+}

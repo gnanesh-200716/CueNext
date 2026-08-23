@@ -1,0 +1,7 @@
+/* Uses base styles from SignIn.css and AuthCard.css */
+.cm-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}

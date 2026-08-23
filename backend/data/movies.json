@@ -1,0 +1,99 @@
+[
+  {
+    "id": 1,
+    "title": "Dune: Part Two",
+    "year": 2024,
+    "genre": ["Sci-Fi", "Adventure", "Drama"],
+    "rating": 8.6,
+    "poster": "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+    "overview": "Paul Atreides joins Chani and the Fremen while seeking revenge against those who destroyed his family."
+  },
+  {
+    "id": 2,
+    "title": "Interstellar",
+    "year": 2014,
+    "genre": ["Sci-Fi", "Drama", "Adventure"],
+    "rating": 8.7,
+    "poster": "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+    "overview": "A group of explorers travel through a wormhole in space in an attempt to ensure humanity's survival."
+  },
+  {
+    "id": 3,
+    "title": "Inception",
+    "year": 2010,
+    "genre": ["Sci-Fi", "Action", "Thriller"],
+    "rating": 8.4,
+    "poster": "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
+    "overview": "A skilled thief who steals secrets through dreams is given a chance to erase his past by planting an idea."
+  },
+ {
+  "id": 4,
+  "title": "The Dark Knight",
+  "year": 2008,
+  "genre": ["Action", "Crime", "Drama"],
+  "rating": 8.5,
+  "keywords": [
+    "Batman",
+    "Bruce Wayne",
+    "Gotham",
+    "Joker",
+    "superhero"
+  ],
+  "poster": "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+  "overview": "Batman faces a criminal mastermind who plunges Gotham into chaos."
+},
+  {
+    "id": 5,
+    "title": "Blade Runner 2049",
+    "year": 2017,
+    "genre": ["Sci-Fi", "Drama", "Mystery"],
+    "rating": 8.0,
+    "poster": "https://image.tmdb.org/t/p/w500/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
+    "overview": "A young blade runner uncovers a long-buried secret that leads him to search for a former LAPD blade runner."
+  },
+  {
+    "id": 6,
+    "title": "The Matrix",
+    "year": 1999,
+    "genre": ["Sci-Fi", "Action"],
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+    "overview": "A hacker discovers that the world he knows is a simulated reality."
+  },
+  {
+    "id": 7,
+    "title": "Arrival",
+    "year": 2016,
+    "genre": ["Sci-Fi", "Drama", "Mystery"],
+    "rating": 7.9,
+    "poster": "https://image.tmdb.org/t/p/w500/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg",
+    "overview": "A linguist works with the military to communicate with mysterious extraterrestrial visitors."
+  },
+  {
+    "id": 8,
+    "title": "The Prestige",
+    "year": 2006,
+    "genre": ["Drama", "Mystery", "Thriller"],
+    "rating": 8.2,
+    "poster": "https://image.tmdb.org/t/p/w500/5MXyQfz8xUP3dIFhA6qkG9YjzZ.jpg",
+    "overview": "Two rival magicians engage in a dangerous battle to create the ultimate illusion."
+  },
+  {
+    "id": 9,
+    "title": "Oppenheimer",
+    "year": 2023,
+    "genre": ["Drama", "History"],
+    "rating": 8.1,
+    "poster": "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+    "overview": "The story of J. Robert Oppenheimer and his role in developing the atomic bomb."
+  },
+  {
+    "id": 10,
+    "title": "The Martian",
+    "year": 2015,
+    "genre": ["Sci-Fi", "Adventure", "Drama"],
+    "rating": 8.0,
+    "poster": "https://image.tmdb.org/t/p/w500/5BHuvQ5pAUw7LqfJbqQ8h0rYJ.jpg",
+    "overview": "An astronaut stranded on Mars must use his ingenuity to survive while NASA works to bring him home."
+  }
+]

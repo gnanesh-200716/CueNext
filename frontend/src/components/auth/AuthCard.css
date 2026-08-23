@@ -1,0 +1,178 @@
+.cm-auth-page-wrapper {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.cm-auth-header {
+  padding: 28px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  z-index: 20;
+}
+
+.cm-auth-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.cm-auth-brand-logo:hover {
+  transform: scale(1.02);
+  opacity: 0.95;
+}
+
+.cm-auth-brand-logo:focus-visible {
+  outline: 2px solid #e50914;
+  outline-offset: 4px;
+}
+
+.cm-auth-logo-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #e50914 0%, #b8050e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(229, 9, 20, 0.45);
+}
+
+.cm-auth-logo-text {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.cm-logo-cine {
+  color: #ffffff;
+}
+
+.cm-logo-match {
+  color: #e50914;
+  margin-left: 1px;
+}
+
+.cm-auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 24px 60px;
+  z-index: 20;
+}
+
+.cm-auth-card-container {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cm-auth-card {
+  width: 100%;
+  background: rgba(11, 15, 22, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 44px 48px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.7),
+    0 2px 8px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  animation: cmCardEntrance 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.cm-auth-card-head {
+  margin-bottom: 28px;
+}
+
+.cm-auth-card-title {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.cm-auth-card-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted, #b1bbc7);
+  line-height: 1.45;
+}
+
+.cm-auth-card-body {
+  width: 100%;
+}
+
+.cm-auth-card-footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.92rem;
+  color: var(--muted, #b1bbc7);
+}
+
+.cm-auth-security-footnote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.cm-auth-security-footnote svg {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+@keyframes cmCardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .cm-auth-header {
+    padding: 20px 20px 0;
+  }
+
+  .cm-auth-main {
+    padding: 16px 16px 40px;
+    align-items: flex-start;
+  }
+
+  .cm-auth-card {
+    padding: 32px 24px;
+    border-radius: 14px;
+    background: rgba(11, 15, 22, 0.92);
+  }
+
+  .cm-auth-card-title {
+    font-size: 1.65rem;
+  }
+}

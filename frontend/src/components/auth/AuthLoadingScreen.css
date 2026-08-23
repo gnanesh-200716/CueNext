@@ -1,0 +1,121 @@
+.cm-loading-screen-root {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #05070b;
+  z-index: 9999;
+}
+
+.cm-loading-screen-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(229, 9, 20, 0.18) 0%, transparent 65%),
+    linear-gradient(180deg, #05070b 0%, #080c12 50%, #030507 100%);
+  pointer-events: none;
+}
+
+.cm-loading-screen-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  animation: cmLoadingFadeIn 0.3s ease-out;
+}
+
+.cm-loading-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cm-loading-logo-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e50914 0%, #a8060f 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow:
+    0 8px 24px rgba(229, 9, 20, 0.5),
+    0 0 40px rgba(229, 9, 20, 0.3);
+  animation: cmPulseGlow 2s infinite ease-in-out;
+}
+
+.cm-loading-logo-text {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.cm-loading-logo-text .logo-cine {
+  color: #ffffff;
+}
+
+.cm-loading-logo-text .logo-match {
+  color: #e50914;
+  margin-left: 2px;
+}
+
+.cm-loading-spinner-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.cm-loading-ring {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: #e50914;
+  animation: cmRingSpin 0.8s infinite linear;
+}
+
+.cm-loading-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--muted-strong, #dfe7f0);
+  letter-spacing: 0.02em;
+}
+
+@keyframes cmRingSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cmPulseGlow {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 8px 24px rgba(229, 9, 20, 0.5), 0 0 30px rgba(229, 9, 20, 0.25);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 10px 30px rgba(229, 9, 20, 0.7), 0 0 50px rgba(229, 9, 20, 0.45);
+  }
+}
+
+@keyframes cmLoadingFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

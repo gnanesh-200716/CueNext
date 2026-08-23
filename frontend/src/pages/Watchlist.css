@@ -1,0 +1,237 @@
+/* =========================================================
+   MY LIST (WATCHLIST)
+========================================================= */
+
+.watchlist-page {
+  min-height: 100vh;
+  background: #08090c;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+.watchlist-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 110px 5vw 80px;
+  box-sizing: border-box;
+}
+
+/* Header */
+.watchlist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.watchlist-label {
+  display: inline-block;
+  color: #e50914;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin-bottom: 8px;
+}
+
+.watchlist-header h1 {
+  margin: 0 0 10px;
+  font-size: clamp(32px, 4.5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.watchlist-header p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 15px;
+}
+
+.stats-badge {
+  background: rgba(229, 9, 20, 0.15);
+  border: 1px solid rgba(229, 9, 20, 0.35);
+  color: #ff4d58;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+/* Filter Bar */
+.watchlist-filter-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 14px;
+}
+
+.watchlist-filter-bar button {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.watchlist-filter-bar button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.watchlist-filter-bar button.active {
+  color: #fff;
+  background: rgba(229, 9, 20, 0.18);
+  border: 1px solid rgba(229, 9, 20, 0.4);
+}
+
+/* Grid */
+.watchlist-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px 20px;
+  width: 100%;
+}
+
+.watchlist-card-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.watchlist-remove-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.watchlist-remove-btn:hover {
+  background: rgba(229, 9, 20, 0.15);
+  border-color: #e50914;
+  color: #ff4d58;
+}
+
+/* Empty State */
+.empty-watchlist {
+  display: grid;
+  place-items: center;
+  padding: 90px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  background: rgba(18, 20, 26, 0.6);
+  text-align: center;
+}
+
+.empty-icon-wrap {
+  width: 70px;
+  height: 70px;
+  border-radius: 20px;
+  background: rgba(229, 9, 20, 0.12);
+  color: #e50914;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+}
+
+.empty-watchlist h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.empty-watchlist p {
+  margin: 0 0 28px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 15px;
+  max-width: 500px;
+  line-height: 1.5;
+}
+
+.empty-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.empty-btn {
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.empty-btn.primary {
+  background: #e50914;
+  border: 0;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(229, 9, 20, 0.4);
+}
+
+.empty-btn.primary:hover {
+  background: #ff1c28;
+  transform: translateY(-2px);
+}
+
+.empty-btn.secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.empty-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .watchlist-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .watchlist-container {
+    padding: 85px 20px 60px;
+  }
+
+  .watchlist-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .watchlist-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 14px;
+  }
+}
+
+@media (max-width: 580px) {
+  .watchlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+}

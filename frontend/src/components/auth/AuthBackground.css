@@ -1,0 +1,205 @@
+.cm-auth-bg-root {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  background-color: #05070b;
+}
+
+/* Base dark atmospheric glow */
+.cm-auth-bg-base {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(229, 9, 20, 0.15) 0%, transparent 65%),
+    linear-gradient(180deg, #05070b 0%, #080c12 50%, #030507 100%);
+  z-index: 2;
+}
+
+/* Viewport for poster wall - Highly visible and vibrant */
+.cm-poster-wall-viewport {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140vw;
+  height: 160vh;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  opacity: 0.82;
+  filter: brightness(0.92) contrast(1.1) saturate(1.2);
+}
+
+/* Tilted diagonal container */
+.cm-poster-wall-tilted {
+  display: flex;
+  gap: 18px;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  transform: rotate(-10deg) scale(1.18);
+  transform-origin: center center;
+}
+
+/* Individual Vertical Column */
+.cm-poster-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: calc((100% / 6) - 16px);
+  max-width: 210px;
+  min-width: 140px;
+  flex-shrink: 0;
+  will-change: transform;
+}
+
+/* Upward scrolling column - GPU accelerated */
+.cm-poster-column.up {
+  animation: cmScrollUpGPU var(--anim-duration, 45s) linear infinite;
+}
+
+/* Downward scrolling column - GPU accelerated */
+.cm-poster-column.down {
+  animation: cmScrollDownGPU var(--anim-duration, 50s) linear infinite;
+}
+
+/* Individual Poster Frame */
+.cm-poster-item {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0e141d;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.cm-poster-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Seamless infinite keyframes with 3D transforms */
+@keyframes cmScrollUpGPU {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes cmScrollDownGPU {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Cinematic Layered Lighting */
+
+/* 1. Top and bottom soft blend */
+.cm-overlay-ambient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 7, 11, 0.85) 0%,
+    rgba(5, 7, 11, 0.15) 22%,
+    rgba(5, 7, 11, 0.15) 78%,
+    rgba(5, 7, 11, 0.92) 100%
+  );
+  z-index: 4;
+}
+
+/* 2. Soft horizontal side gradients (left & right vibrant, soft center transition) */
+.cm-overlay-radial {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(5, 7, 11, 0.45) 0%,
+    rgba(5, 7, 11, 0.25) 45%,
+    rgba(5, 7, 11, 0.65) 100%
+  );
+  z-index: 5;
+}
+
+/* 3. Outer edge vignette */
+.cm-overlay-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 140px 50px rgba(3, 5, 8, 0.75);
+  z-index: 6;
+}
+
+/* 4. Center-focused backdrop shadow directly behind the auth card for 100% legibility */
+.cm-overlay-card-focus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 680px;
+  height: 680px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(5, 7, 11, 0.88) 0%,
+    rgba(5, 7, 11, 0.55) 55%,
+    transparent 80%
+  );
+  z-index: 7;
+}
+
+/* Accessibility: Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .cm-poster-column.up,
+  .cm-poster-column.down {
+    animation: none !important;
+  }
+  .cm-poster-wall-viewport {
+    opacity: 0.65;
+  }
+}
+
+/* Responsive media queries */
+@media (max-width: 1024px) {
+  .cm-poster-column:nth-child(n + 5) {
+    display: none;
+  }
+  .cm-poster-column {
+    width: calc((100% / 4) - 14px);
+  }
+  .cm-poster-wall-viewport {
+    width: 150vw;
+    opacity: 0.78;
+  }
+}
+
+@media (max-width: 640px) {
+  .cm-poster-column:nth-child(n + 4) {
+    display: none;
+  }
+  .cm-poster-column {
+    width: calc((100% / 3) - 12px);
+    min-width: 110px;
+  }
+  .cm-poster-wall-viewport {
+    width: 160vw;
+    opacity: 0.72;
+  }
+  .cm-overlay-card-focus {
+    width: 480px;
+    height: 480px;
+  }
+}

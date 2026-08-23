@@ -1,0 +1,202 @@
+.cm-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.cm-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.cm-form-aux-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -2px;
+  font-size: 0.88rem;
+}
+
+/* Custom Styled Checkbox */
+.cm-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--muted-strong, #dfe7f0);
+}
+
+.cm-custom-checkbox {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.cm-checkbox-custom {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  background: rgba(22, 27, 34, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cm-custom-checkbox:checked ~ .cm-checkbox-custom {
+  background: #e50914;
+  border-color: #e50914;
+}
+
+.cm-custom-checkbox:checked ~ .cm-checkbox-custom::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-bottom: 2px;
+}
+
+.cm-custom-checkbox:focus-visible ~ .cm-checkbox-custom {
+  outline: 2px solid #e50914;
+  outline-offset: 2px;
+}
+
+.cm-checkbox-text {
+  font-size: 0.88rem;
+}
+
+.cm-forgot-password-link {
+  color: var(--muted, #b1bbc7);
+  font-size: 0.88rem;
+  transition: color 0.15s ease;
+}
+
+.cm-forgot-password-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Primary Submit Button */
+.cm-auth-primary-btn {
+  width: 100%;
+  background: #e50914;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 20px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 18px rgba(229, 9, 20, 0.4);
+}
+
+.cm-auth-primary-btn:hover:not(:disabled) {
+  background: #f40612;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(229, 9, 20, 0.55);
+}
+
+.cm-auth-primary-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.cm-auth-primary-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Divider */
+.cm-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0 20px;
+  width: 100%;
+}
+
+.cm-divider-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.cm-divider-text {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.08em;
+}
+
+/* Switch link */
+.cm-auth-switch-text {
+  text-align: center;
+  color: var(--muted, #b1bbc7);
+  font-size: 0.95rem;
+}
+
+.cm-auth-switch-link {
+  color: #ffffff;
+  font-weight: 600;
+  margin-left: 4px;
+  transition: color 0.15s ease;
+}
+
+.cm-auth-switch-link:hover {
+  color: #ff3846;
+  text-decoration: underline;
+}
+
+/* Setup notice for missing env */
+.cm-auth-setup-notice {
+  background: rgba(255, 209, 102, 0.1);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  color: #fce8c3;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.cm-auth-setup-notice .notice-badge {
+  display: inline-block;
+  background: #ffd166;
+  color: #05070b;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.cm-auth-setup-notice p {
+  margin: 4px 0 0;
+}
+
+.cm-auth-setup-notice code {
+  background: rgba(0, 0, 0, 0.4);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.82rem;
+}
