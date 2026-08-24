@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import "./TvSeasonsSection.css";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://cinematch-backend-4e25.onrender.com";
 const FALLBACK_STILL = "https://via.placeholder.com/640x360?text=CineMatch+Episode";
 
 export default function TvSeasonsSection({ tvId, seasons = [], numberOfSeasons, numberOfEpisodes }) {
@@ -355,3 +355,4 @@ export default function TvSeasonsSection({ tvId, seasons = [], numberOfSeasons, 
     </section>
   );
 }
+

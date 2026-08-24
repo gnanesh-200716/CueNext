@@ -5,7 +5,7 @@ import MovieCard from "../components/MovieCard";
 import MovieCardSkeleton from "../components/MovieCardSkeleton";
 import "./Explore.css";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://cinematch-backend-4e25.onrender.com";
 const MOVIES_PER_PAGE = 40;
 
 const MOVIE_GENRES = [

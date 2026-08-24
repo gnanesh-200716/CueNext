@@ -6,7 +6,7 @@ import MovieCardSkeleton from "../components/MovieCardSkeleton";
 import { addToWatchlist, isInWatchlist, removeFromWatchlist } from "../utils/watchlist";
 import "./Home.css";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://cinematch-backend-4e25.onrender.com";
 const MOVIES_PER_ROW = 20;
 const HERO_INTERVAL = 6000;
 const FALLBACK_POSTER = "https://via.placeholder.com/500x750/0b0f15/e50914?text=CineMatch";

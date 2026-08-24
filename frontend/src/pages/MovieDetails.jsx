@@ -6,7 +6,7 @@ import { addToWatchlist, isInWatchlist, removeFromWatchlist } from "../utils/wat
 import { getMovieRating, saveRating } from "../utils/ratings";
 import "./MovieDetails.css";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://cinematch-backend-4e25.onrender.com";
 const FALLBACK_POSTER = "https://via.placeholder.com/500x750?text=No+Poster";
 const FALLBACK_BACKDROP = "https://via.placeholder.com/1920x1080?text=CineMatch";
 const PREFERENCES_KEY = "cinematch_preferences";

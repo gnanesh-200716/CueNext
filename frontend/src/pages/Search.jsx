@@ -5,7 +5,7 @@ import MovieCard from "../components/MovieCard";
 import MovieCardSkeleton from "../components/MovieCardSkeleton";
 import "./Search.css";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://cinematch-backend-4e25.onrender.com";
 const RESULTS_PER_PAGE = 36;
 
 const SUGGESTED_QUERIES = [
@@ -398,3 +398,4 @@ export default function Search() {
     </div>
   );
 }
+

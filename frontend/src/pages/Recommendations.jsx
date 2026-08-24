@@ -4,7 +4,7 @@ import MovieCard from "../components/MovieCard";
 import MovieCardSkeleton from "../components/MovieCardSkeleton";
 import "./Recommendations.css";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://cinematch-backend-4e25.onrender.com";
 const PREFERENCES_KEY = "cinematch_preferences";
 
 const QUICK_PICK_MOVIES = [
@@ -536,3 +536,4 @@ export default function Recommendations() {
     </div>
   );
 }
+

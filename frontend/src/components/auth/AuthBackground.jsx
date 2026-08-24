@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./AuthBackground.css";
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = "https://cinematch-backend-4e25.onrender.com";
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w342";
 
 // Session memory cache to prevent duplicate fetches across route changes
@@ -212,3 +212,4 @@ export default function AuthBackground() {
     </div>
   );
 }
+
