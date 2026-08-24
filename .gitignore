@@ -12,6 +12,7 @@ frontend/dist/
 
 # Data / ML
 *.csv
+!ml/data/movies_final.csv
 *.zip
 
 # IDE
