@@ -1,71 +1,104 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 
 :root {
-  /* Core Cinematic Color Palette */
-  --bg: #05070b;
-  --bg-dark: #030407;
-  --bg-elevated: #0d121a;
-  --panel: rgba(15, 20, 28, 0.85);
-  --panel-strong: #121822;
-  --panel-soft: #182230;
-  --panel-glass: rgba(18, 24, 36, 0.72);
+  /* Screening Room Obsidian Ramp */
+  --bg: #08080a;
+  --bg-dark: #050507;
+  --bg-elevated: #101014;
+  --surface: #141419;
+  --surface-hover: #1c1c23;
+  --surface-glass: rgba(12, 12, 16, 0.78);
+  --panel: rgba(16, 16, 20, 0.88);
+  --panel-strong: #141419;
+  --panel-soft: #1c1c23;
+  --panel-glass: rgba(16, 16, 20, 0.74);
 
-  /* Brand Accent Colors */
-  --red: #e50914;
-  --red-strong: #ff2d3a;
-  --red-dark: #b80710;
-  --red-soft: rgba(229, 9, 20, 0.16);
-  --red-glow: 0 0 24px rgba(229, 9, 20, 0.45);
+  /* Spotlight Accent — Cinema Champagne Gold */
+  --accent: #e5b85c;
+  --accent-strong: #f0ca78;
+  --accent-dark: #c4963c;
+  --accent-soft: rgba(229, 184, 92, 0.14);
+  --accent-ink: #08080a;
 
-  /* Secondary Accents */
-  --gold: #ffd166;
-  --success: #10b981;
-  --info: #3b82f6;
+  /* Legacy alias mapped to new palette */
+  --red: #e5b85c;
+  --red-strong: #f0ca78;
+  --red-dark: #c4963c;
+  --red-soft: rgba(229, 184, 92, 0.14);
+  --red-glow: none;
 
-  /* Typography Colors */
-  --text: #f8fafc;
+  /* Primary High-Contrast Control (Apple TV+ / Netflix Style) */
+  --cta-bg: #f5f4f0;
+  --cta-fg: #08080a;
+  --cta-hover: #ffffff;
+
+  /* Semantic Accents (restrained, high-contrast) */
+  --gold: #e5b85c;
+  --match: #6ee7a0;
+  --success: #6ee7a0;
+  --danger: #e05a5a;
+  --danger-soft: rgba(224, 90, 90, 0.14);
+  --info: #8bb4f8;
+
+  /* Text Roles (3 clean tiers) */
+  --text: #f5f4f0;
   --text-pure: #ffffff;
-  --muted: #94a3b8;
-  --muted-strong: #cbd5e1;
-  --muted-dark: #64748b;
+  --muted-strong: #d4d3cf;
+  --muted: #a1a1aa;
+  --muted-dark: #6e6e7a;
 
-  /* Borders & Dividers */
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --line-red: rgba(229, 9, 20, 0.35);
+  /* Hairlines & Borders */
+  --line: rgba(245, 244, 240, 0.08);
+  --line-strong: rgba(245, 244, 240, 0.16);
+  --line-accent: rgba(229, 184, 92, 0.42);
+  --line-red: rgba(229, 184, 92, 0.42);
 
-  /* Shadows & Elevation */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
-  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 35px rgba(229, 9, 20, 0.35);
+  /* Neutral Depth Shadows (no colored glows) */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.55);
 
-  /* Radii Scale */
+  /* Radii Scale (nested) */
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
 
-  /* Transitions */
-  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Layout Tokens */
+  --container-max: 1600px;
+  --gutter: clamp(16px, 4vw, 56px);
+
+  /* Motion */
+  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-  --duration-fast: 0.18s;
-  --duration-normal: 0.3s;
+  --duration-fast: 160ms;
+  --duration-normal: 260ms;
+  --duration-slow: 480ms;
+
+  /* Type */
+  --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
-  background: var(--bg);
+  background-color: var(--bg);
   color-scheme: dark;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   margin: 0;
   padding: 0;
   min-width: 320px;
@@ -74,26 +107,37 @@ html, body, #root {
 
 body {
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(229, 9, 20, 0.12) 0%, transparent 60%),
-    linear-gradient(180deg, #05070b 0%, #070a0f 50%, #040508 100%);
+  background-color: var(--bg);
   color: var(--text);
-  font-family: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
 /* Headings */
-h1, h2, h3, h4, h5, h6 {
-  font-family: "Outfit", sans-serif;
-  font-weight: 700;
-  color: var(--text-pure);
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text);
   margin: 0;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
-/* Button Reset */
+/* Tabular Figures Utility */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Controls Reset */
 button {
   font-family: inherit;
   font-size: inherit;
@@ -102,15 +146,26 @@ button {
   color: inherit;
   cursor: pointer;
   outline: none;
-  transition: all var(--duration-fast) var(--ease-smooth);
+  transition:
+    background-color var(--duration-fast) var(--ease-smooth),
+    color var(--duration-fast) var(--ease-smooth),
+    border-color var(--duration-fast) var(--ease-smooth),
+    opacity var(--duration-fast) var(--ease-smooth),
+    transform var(--duration-fast) var(--ease-cinema);
 }
 
-button:focus-visible, a:focus-visible, input:focus-visible {
-  outline: 2px solid var(--red);
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
   font-family: inherit;
   font-size: inherit;
   color: var(--text);
@@ -127,23 +182,23 @@ a {
   transition: color var(--duration-fast) var(--ease-smooth);
 }
 
-/* Sleek Cinematic Scrollbars */
+/* Quiet Obsidian Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #06090e;
+  background: var(--bg-dark);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(245, 244, 240, 0.14);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(229, 9, 20, 0.6);
+  background: rgba(245, 244, 240, 0.28);
 }
 
 .no-scrollbar {
@@ -155,7 +210,7 @@ a {
   display: none;
 }
 
-/* Global Skeleton Shimmer Animation */
+/* Skeleton Loader */
 @keyframes cmShimmer {
   0% {
     background-position: -200% 0;
@@ -168,65 +223,88 @@ a {
 .cm-skeleton {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.1) 37%,
-    rgba(255, 255, 255, 0.04) 63%
+    rgba(245, 244, 240, 0.035) 25%,
+    rgba(245, 244, 240, 0.075) 50%,
+    rgba(245, 244, 240, 0.035) 75%
   );
   background-size: 200% 100%;
-  animation: cmShimmer 1.8s infinite ease-in-out;
+  animation: cmShimmer 1.7s infinite ease-in-out;
   border-radius: var(--radius-sm);
 }
 
-/* Global Toast Alert Styles */
+/* Toast Notifications */
 .cm-toast {
   position: fixed;
   bottom: 28px;
   right: 28px;
-  background: rgba(18, 24, 34, 0.95);
-  backdrop-filter: blur(16px);
+  background: rgba(20, 20, 25, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
-  padding: 14px 20px;
-  color: var(--text-pure);
-  box-shadow: var(--shadow-lg), 0 0 20px rgba(0, 0, 0, 0.5);
+  padding: 12px 18px;
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
   display: flex;
   align-items: center;
   gap: 12px;
   z-index: 10000;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 500;
-  animation: cmToastSlideUp 0.3s var(--ease-spring);
+  animation: cmToastSlideUp 0.24s var(--ease-cinema);
 }
 
 .cm-toast.success {
-  border-left: 4px solid var(--success);
+  border-left: 3px solid var(--match);
 }
 
 .cm-toast.error {
-  border-left: 4px solid var(--red);
+  border-left: 3px solid var(--danger);
+}
+
+.cm-toast-action {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.cm-toast-action:hover {
+  background: var(--accent-soft);
 }
 
 @keyframes cmToastSlideUp {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.96);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
-/* Utility Layout Classes */
+/* Utility Container */
 .cm-container {
   width: 100%;
-  max-width: 1540px;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--gutter);
 }
 
-@media (min-width: 1024px) {
-  .cm-container {
-    padding: 0 48px;
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

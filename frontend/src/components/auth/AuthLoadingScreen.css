@@ -6,16 +6,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #05070b;
+  background-color: var(--bg);
   z-index: 9999;
 }
 
 .cm-loading-screen-bg {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at center, rgba(229, 9, 20, 0.18) 0%, transparent 65%),
-    linear-gradient(180deg, #05070b 0%, #080c12 50%, #030507 100%);
+  background: linear-gradient(180deg, #08080a 0%, #0b0b0f 100%);
   pointer-events: none;
 }
 
@@ -25,97 +23,72 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 28px;
-  animation: cmLoadingFadeIn 0.3s ease-out;
+  gap: 24px;
+  animation: cmLoadingFadeIn 240ms var(--ease-cinema);
 }
 
 .cm-loading-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .cm-loading-logo-badge {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #e50914 0%, #a8060f 100%);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
-  box-shadow:
-    0 8px 24px rgba(229, 9, 20, 0.5),
-    0 0 40px rgba(229, 9, 20, 0.3);
-  animation: cmPulseGlow 2s infinite ease-in-out;
+  color: var(--accent-ink);
 }
 
 .cm-loading-logo-text {
-  font-size: 2.2rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
-.cm-loading-logo-text .logo-cine {
-  color: #ffffff;
+.cm-loading-logo-text .logo-cue {
+  color: var(--text);
 }
 
-.cm-loading-logo-text .logo-match {
-  color: #e50914;
-  margin-left: 2px;
+.cm-loading-logo-text .logo-next {
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .cm-loading-spinner-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .cm-loading-ring {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.12);
-  border-top-color: #e50914;
-  animation: cmRingSpin 0.8s infinite linear;
+  border: 2.5px solid var(--line-strong);
+  border-top-color: var(--accent);
+  animation: cmRingSpin 0.75s infinite linear;
 }
 
 .cm-loading-label {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 500;
-  color: var(--muted-strong, #dfe7f0);
-  letter-spacing: 0.02em;
+  color: var(--muted);
 }
 
 @keyframes cmRingSpin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes cmPulseGlow {
-  0%, 100% {
-    transform: scale(1);
-    box-shadow: 0 8px 24px rgba(229, 9, 20, 0.5), 0 0 30px rgba(229, 9, 20, 0.25);
-  }
-  50% {
-    transform: scale(1.04);
-    box-shadow: 0 10px 30px rgba(229, 9, 20, 0.7), 0 0 50px rgba(229, 9, 20, 0.45);
-  }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 @keyframes cmLoadingFadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

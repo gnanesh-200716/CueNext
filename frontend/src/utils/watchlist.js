@@ -1,4 +1,4 @@
-const STORAGE_KEY = "cinematch_watchlist";
+const STORAGE_KEY = "cuenext_watchlist";
 
 export function getWatchlist() {
   try {

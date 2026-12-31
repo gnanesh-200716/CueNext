@@ -7,7 +7,7 @@ export default function ProtectedRoute({ children }) {
   const location = useLocation();
 
   if (loading) {
-    return <AuthLoadingScreen message="Loading CineMatch..." />;
+    return <AuthLoadingScreen message="Loading CueNext..." />;
   }
 
   if (!user) {

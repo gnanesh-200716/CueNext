@@ -3,13 +3,17 @@ import { useNavigate, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
 import MovieCardSkeleton from "../components/MovieCardSkeleton";
+import QuickViewModal from "../components/QuickViewModal";
+import MediaShowcase from "../components/MediaShowcase";
+import ScrollReveal from "../components/motion/ScrollReveal";
+import { API_URL } from "../config/api";
+import { useToast } from "../context/ToastContext";
 import { addToWatchlist, isInWatchlist, removeFromWatchlist } from "../utils/watchlist";
 import "./Home.css";
 
-const API_URL = "https://cinematch-backend-4e25.onrender.com";
-const MOVIES_PER_ROW = 20;
-const HERO_INTERVAL = 6000;
-const FALLBACK_POSTER = "https://via.placeholder.com/500x750/0b0f15/e50914?text=CineMatch";
+const HERO_INTERVAL = 7000;
+const FALLBACK_POSTER =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='750' viewBox='0 0 500 750'%3E%3Crect width='500' height='750' fill='%23121216'/%3E%3Cpath d='M225 335L295 375L225 415V335Z' fill='%23E5B85C' fill-opacity='0.4'/%3E%3C/svg%3E";
 
 const GENRE_NAMES = {
   28: "Action",
@@ -41,6 +45,19 @@ const GENRE_NAMES = {
   10768: "War & Politics",
 };
 
+const QUICK_GENRES = [
+  "Action",
+  "Sci-Fi",
+  "Drama",
+  "Thriller",
+  "Crime",
+  "Comedy",
+  "Horror",
+  "Romance",
+  "Animation",
+  "Mystery",
+];
+
 function extractItems(data) {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.results)) return data.results;
@@ -70,7 +87,7 @@ function normalizeHeroMovie(movie) {
     ...movie,
     id: movie.id,
     title: movie.title || movie.name || "Untitled",
-    overview: movie.overview || "Discover an unforgettable cinematic journey with CineMatch.",
+    overview: movie.overview || "",
     year,
     genres: getHeroGenres(movie),
     rating: movie.rating ?? movie.vote_average ?? null,
@@ -82,31 +99,29 @@ function normalizeHeroMovie(movie) {
 
 export default function Home() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
-  // Loading state for rows
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Hero carousel state
   const [heroMovies, setHeroMovies] = useState([]);
   const [heroIndex, setHeroIndex] = useState(0);
-  const [heroMovie, setHeroMovie] = useState(null);
+  const [heroPaused, setHeroPaused] = useState(false);
   const heroTimerRef = useRef(null);
 
-  // Content Rows
+  const [previewState, setPreviewState] = useState({ item: null, autoPlay: false });
+
   const [recommendations, setRecommendations] = useState([]);
   const [trending, setTrending] = useState([]);
   const [top10Movies, setTop10Movies] = useState([]);
-  const [popularMovies, setPopularMovies] = useState([]);
   const [popularTV, setPopularTV] = useState([]);
   const [topRatedMovies, setTopRatedMovies] = useState([]);
   const [nowPlayingMovies, setNowPlayingMovies] = useState([]);
   const [upcomingMovies, setUpcomingMovies] = useState([]);
-  const [actionMovies, setActionMovies] = useState([]);
-  const [sciFiMovies, setSciFiMovies] = useState([]);
 
-  // Watchlist state for active hero
   const [heroWatchlisted, setHeroWatchlisted] = useState(false);
+
+  const heroMovie = heroMovies[heroIndex] || null;
 
   useEffect(() => {
     loadHomeContent();
@@ -115,9 +130,8 @@ export default function Home() {
     };
   }, []);
 
-  // Hero auto-rotation
   useEffect(() => {
-    if (heroMovies.length <= 1) return;
+    if (heroMovies.length <= 1 || heroPaused || previewState.item) return;
     if (heroTimerRef.current) clearInterval(heroTimerRef.current);
 
     heroTimerRef.current = setInterval(() => {
@@ -127,26 +141,33 @@ export default function Home() {
     return () => {
       if (heroTimerRef.current) clearInterval(heroTimerRef.current);
     };
-  }, [heroMovies.length]);
+  }, [heroMovies.length, heroPaused, heroIndex, previewState.item]);
 
-  // Update active hero item
   useEffect(() => {
-    if (!heroMovies.length) return;
-    const current = heroMovies[heroIndex];
-    if (!current) return;
+    if (heroMovies.length <= 1) return;
+    const onKey = (e) => {
+      if (previewState.item) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (e.key === "ArrowLeft" && window.scrollY < 320) {
+        setHeroIndex((curr) => (curr - 1 + heroMovies.length) % heroMovies.length);
+      } else if (e.key === "ArrowRight" && window.scrollY < 320) {
+        setHeroIndex((curr) => (curr + 1) % heroMovies.length);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [heroMovies.length, previewState.item]);
 
-    setHeroMovie(current);
-    setHeroWatchlisted(isInWatchlist(current.id));
-  }, [heroIndex, heroMovies]);
+  useEffect(() => {
+    if (!heroMovie) return;
+    setHeroWatchlisted(isInWatchlist(heroMovie.id));
+  }, [heroMovie]);
 
   async function loadHomeContent() {
     try {
       setLoading(true);
       setError("");
 
-      const usedIds = new Set();
-
-      // Parallel fetch of core home sections
       const [
         trendingRes,
         popularRes,
@@ -154,8 +175,6 @@ export default function Home() {
         nowPlayingRes,
         upcomingRes,
         tvRes,
-        actionRes,
-        sciFiRes,
       ] = await Promise.allSettled([
         fetch(`${API_URL}/api/tmdb/trending?page=1&limit=20`).then((r) => (r.ok ? r.json() : null)),
         fetch(`${API_URL}/api/tmdb/popular?page=1&limit=20`).then((r) => (r.ok ? r.json() : null)),
@@ -163,8 +182,6 @@ export default function Home() {
         fetch(`${API_URL}/api/tmdb/now-playing?page=1&limit=20`).then((r) => (r.ok ? r.json() : null)),
         fetch(`${API_URL}/api/tmdb/upcoming?page=1&limit=20`).then((r) => (r.ok ? r.json() : null)),
         fetch(`${API_URL}/api/tmdb/tv/popular?page=1&limit=20`).then((r) => (r.ok ? r.json() : null)),
-        fetch(`${API_URL}/api/tmdb/discover?genre=Action&page=1&limit=20`).then((r) => (r.ok ? r.json() : null)),
-        fetch(`${API_URL}/api/tmdb/discover?genre=Sci-Fi&page=1&limit=20`).then((r) => (r.ok ? r.json() : null)),
       ]);
 
       const trendingItems = trendingRes.status === "fulfilled" && trendingRes.value ? extractItems(trendingRes.value) : [];
@@ -173,35 +190,33 @@ export default function Home() {
       const nowPlayingItems = nowPlayingRes.status === "fulfilled" && nowPlayingRes.value ? extractItems(nowPlayingRes.value) : [];
       const upcomingItems = upcomingRes.status === "fulfilled" && upcomingRes.value ? extractItems(upcomingRes.value) : [];
       const tvItems = tvRes.status === "fulfilled" && tvRes.value ? extractItems(tvRes.value) : [];
-      const actionItems = actionRes.status === "fulfilled" && actionRes.value ? extractItems(actionRes.value) : [];
-      const sciFiItems = sciFiRes.status === "fulfilled" && sciFiRes.value ? extractItems(sciFiRes.value) : [];
 
-      // Hero selection: high-res backdrop items from trending & popular
+      const seen = new Set();
       const heroCandidates = [...trendingItems, ...popularItems]
-        .filter((item) => item.backdrop_path || item.backdrop)
+        .filter((item) => {
+          if (!item || seen.has(item.id)) return false;
+          if (!(item.backdrop_path || item.backdrop)) return false;
+          seen.add(item.id);
+          return true;
+        })
         .map(normalizeHeroMovie)
         .filter(Boolean)
-        .slice(0, 8);
+        .slice(0, 5);
 
       if (heroCandidates.length > 0) {
         setHeroMovies(heroCandidates);
-        setHeroMovie(heroCandidates[0]);
         setHeroWatchlisted(isInWatchlist(heroCandidates[0].id));
       }
 
       setTrending(trendingItems);
       setTop10Movies(trendingItems.slice(0, 10));
-      setPopularMovies(popularItems);
       setTopRatedMovies(topRatedItems);
       setNowPlayingMovies(nowPlayingItems);
       setUpcomingMovies(upcomingItems);
       setPopularTV(tvItems.map((item) => ({ ...item, media_type: "tv" })));
-      setActionMovies(actionItems);
-      setSciFiMovies(sciFiItems);
 
-      // AI Recommendations: If user has preferred genres in localStorage, fetch customized AI recs
       try {
-        const savedPrefs = localStorage.getItem("cinematch_preferences");
+        const savedPrefs = localStorage.getItem("cuenext_preferences");
         let prefGenres = "";
         if (savedPrefs) {
           const parsed = JSON.parse(savedPrefs);
@@ -210,22 +225,21 @@ export default function Home() {
           }
         }
 
-        const seedId = trendingItems[0]?.id || 27205; // Inception fallback
+        const seedId = trendingItems[0]?.id || 27205;
         const recUrl = `${API_URL}/api/recommendations/movie/${seedId}?limit=15${
           prefGenres ? `&preferred_genres=${encodeURIComponent(prefGenres)}` : ""
         }`;
         const recRes = await fetch(recUrl);
         if (recRes.ok) {
           const recData = await recRes.json();
-          const recList = extractItems(recData);
-          setRecommendations(recList);
+          setRecommendations(extractItems(recData));
         }
       } catch (recErr) {
-        console.warn("[CineMatch] Recommender init:", recErr);
+        console.warn("[CueNext] Recommender init:", recErr);
       }
     } catch (err) {
-      console.error("[CineMatch] Failed to load home content:", err);
-      setError("Unable to load movie rows. Please ensure backend is running.");
+      console.error("[CueNext] Failed to load home content:", err);
+      setError("Unable to load titles right now. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -236,6 +250,7 @@ export default function Home() {
     if (heroWatchlisted) {
       removeFromWatchlist(heroMovie.id);
       setHeroWatchlisted(false);
+      showToast(`Removed "${heroMovie.title}" from My List`);
     } else {
       addToWatchlist({
         id: heroMovie.id,
@@ -246,105 +261,145 @@ export default function Home() {
         media_type: heroMovie.media_type || "movie",
       });
       setHeroWatchlisted(true);
+      showToast(`Added "${heroMovie.title}" to My List`, {
+        type: "success",
+        actionLabel: "View list",
+        onAction: () => navigate("/my-list"),
+      });
     }
+  }
+
+  function openPreview(item, autoPlay = false) {
+    setPreviewState({ item, autoPlay });
   }
 
   return (
     <div className="cm-home-page">
       <Navbar />
 
-      {/* Cinematic Hero Spotlight */}
-      <section className="cm-hero" aria-label="Featured movie banner">
-        {heroMovie?.backdrop ? (
-          <div
-            className="cm-hero-backdrop"
-            style={{ backgroundImage: `url(${heroMovie.backdrop})` }}
-          />
-        ) : (
-          <div className="cm-hero-backdrop fallback" />
-        )}
+      {/* Clean Full-Bleed Hero Stage */}
+      <section
+        className="cm-hero"
+        aria-label="Featured title"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+      >
+        <div className="cm-hero-stage">
+          {heroMovies.length > 0 ? (
+            heroMovies.map((item, idx) => (
+              <div
+                key={`hero-bg-${item.id}`}
+                className={`cm-hero-backdrop ${idx === heroIndex ? "active" : ""}`}
+                style={{ backgroundImage: `url(${item.backdrop})` }}
+                aria-hidden="true"
+              />
+            ))
+          ) : (
+            <div className="cm-hero-backdrop fallback active" aria-hidden="true" />
+          )}
+        </div>
 
-        <div className="cm-hero-overlay-horizontal" />
-        <div className="cm-hero-overlay-vertical" />
+        <div className="cm-hero-scrim-left" aria-hidden="true" />
+        <div className="cm-hero-scrim-bottom" aria-hidden="true" />
 
-        <div className="cm-hero-content">
-          <div className="cm-hero-badge-row">
-            <span className="cm-hero-spotlight-tag">FEATURED SPOTLIGHT</span>
-            {heroMovie?.rating && (
-              <span className="cm-hero-rating">★ {Number(heroMovie.rating).toFixed(1)}</span>
+        <div className="cm-hero-inner">
+          <div className="cm-hero-content" key={heroMovie?.id || "empty"}>
+            {heroMovie && (
+              <div className="cm-hero-meta-top tabular-nums">
+                {heroMovie.year && <span>{heroMovie.year}</span>}
+                {heroMovie.genres?.length > 0 && (
+                  <span>{heroMovie.genres.slice(0, 2).join(", ")}</span>
+                )}
+                {heroMovie.rating ? (
+                  <span className="cm-hero-meta-rating">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    {Number(heroMovie.rating).toFixed(1)}
+                  </span>
+                ) : null}
+              </div>
             )}
-            <span className="cm-hero-quality-tag">4K ULTRA HD</span>
-          </div>
 
-          <h1 className="cm-hero-title">{heroMovie?.title || "Discover Endless Cinema"}</h1>
+            <h1 className="cm-hero-title">
+              {heroMovie?.title || "CueNext"}
+            </h1>
 
-          <div className="cm-hero-meta">
-            {heroMovie?.year && <span className="cm-hero-year">{heroMovie.year}</span>}
-            {heroMovie?.genres && heroMovie.genres.length > 0 && (
-              <span className="cm-hero-genres">{heroMovie.genres.slice(0, 3).join(" • ")}</span>
+            {heroMovie?.overview && (
+              <p className="cm-hero-overview">{heroMovie.overview}</p>
             )}
-          </div>
 
-          <p className="cm-hero-overview">{heroMovie?.overview}</p>
+            <div className="cm-hero-actions">
+              <button
+                type="button"
+                className="cm-hero-btn primary"
+                onClick={() => heroMovie && openPreview(heroMovie, true)}
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4" />
+                </svg>
+                <span>Watch trailer</span>
+              </button>
 
-          <div className="cm-hero-actions">
-            <button
-              type="button"
-              className="cm-hero-btn primary"
-              onClick={() =>
-                navigate(
-                  heroMovie?.media_type === "tv" ? `/tv/${heroMovie.id}` : `/movie/${heroMovie.id}`
-                )
-              }
-            >
-              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
-              <span>Explore Details</span>
-            </button>
+              <button
+                type="button"
+                className="cm-hero-btn secondary"
+                onClick={() =>
+                  heroMovie &&
+                  navigate(
+                    heroMovie.media_type === "tv"
+                      ? `/tv/${heroMovie.id}`
+                      : `/movie/${heroMovie.id}`
+                  )
+                }
+              >
+                Details
+              </button>
 
-            <button
-              type="button"
-              className={`cm-hero-btn secondary ${heroWatchlisted ? "active" : ""}`}
-              onClick={handleHeroWatchlistToggle}
-            >
-              {heroWatchlisted ? (
-                <>
-                  <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
-                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+              <button
+                type="button"
+                className={`cm-hero-btn icon-only ${heroWatchlisted ? "active" : ""}`}
+                onClick={handleHeroWatchlistToggle}
+                aria-label={heroWatchlisted ? "Remove from My List" : "Add to My List"}
+                title={heroWatchlisted ? "In My List" : "Add to My List"}
+              >
+                {heroWatchlisted ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" width="18" height="18" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span>In My List</span>
-                </>
-              ) : (
-                <>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20">
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" width="18" height="18" aria-hidden="true">
                     <line x1="12" y1="5" x2="12" y2="19" />
                     <line x1="5" y1="12" x2="19" y2="12" />
                   </svg>
-                  <span>Add to My List</span>
-                </>
-              )}
-            </button>
+                )}
+              </button>
+            </div>
           </div>
 
-          {/* Hero Carousel Indicators */}
           {heroMovies.length > 1 && (
-            <div className="cm-hero-dots" aria-label="Featured slides">
-              {heroMovies.map((item, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`cm-hero-dot ${idx === heroIndex ? "active" : ""}`}
-                  onClick={() => setHeroIndex(idx)}
-                  aria-label={`Slide to ${item.title}`}
-                />
-              ))}
+            <div className="cm-hero-indicators" role="tablist" aria-label="Featured slides">
+              {heroMovies.map((item, idx) => {
+                const active = idx === heroIndex;
+                return (
+                  <button
+                    key={`ind-${item.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={`Show ${item.title}`}
+                    className={`cm-hero-bar ${active ? "active" : ""} ${heroPaused && active ? "paused" : ""}`}
+                    onClick={() => setHeroIndex(idx)}
+                  >
+                    <span className="cm-hero-bar-fill" aria-hidden="true" />
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
       </section>
 
-      {/* Main Content Rows Container */}
       <main className="cm-home-main">
         {error && (
           <div className="cm-home-error-banner">
@@ -355,298 +410,325 @@ export default function Home() {
           </div>
         )}
 
-        {/* 1. RECOMMENDED FOR YOU (AI / ML) */}
+        {/* Genre Quick Filter */}
+        <section className="cm-genre-strip-section" aria-label="Browse by genre">
+          <div className="cm-genre-strip no-scrollbar">
+            {QUICK_GENRES.map((genre) => (
+              <Link
+                key={genre}
+                to={`/explore/movies?genre=${encodeURIComponent(genre)}`}
+                className="cm-genre-pill"
+              >
+                {genre}
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {(recommendations.length > 0 || loading) && (
           <MovieCarouselSection
-            eyebrow="TAILORED FOR YOUR TASTE"
-            title="Recommended For You"
+            title="Recommended for you"
             items={recommendations}
             loading={loading}
             viewAllLink="/recommendations"
             showMatchScore
+            onPreview={(item) => openPreview(item, false)}
           />
         )}
 
-        {/* 2. TOP 10 TODAY (NUMERAL BADGES) */}
+        {(nowPlayingMovies.length > 0 || loading) && (
+          <MovieCarouselSection
+            title="In theaters"
+            items={nowPlayingMovies}
+            loading={loading}
+            viewAllLink="/explore/movies"
+            variant="landscape"
+            onPreview={(item) => openPreview(item, false)}
+          />
+        )}
+
         {(top10Movies.length > 0 || loading) && (
           <Top10Section items={top10Movies} loading={loading} />
         )}
 
-        {/* 3. TRENDING NOW */}
         {(trending.length > 0 || loading) && (
           <MovieCarouselSection
-            eyebrow="WHAT EVERYONE IS WATCHING"
-            title="Trending Now"
+            title="Trending now"
             items={trending}
             loading={loading}
             viewAllLink="/explore/movies"
+            onPreview={(item) => openPreview(item, false)}
           />
         )}
 
-        {/* 4. POPULAR TV SERIES */}
         {(popularTV.length > 0 || loading) && (
           <MovieCarouselSection
-            eyebrow="BINGE-WORTHY TELEVISION"
-            title="Popular TV Shows"
+            title="Popular series"
             items={popularTV}
             loading={loading}
             viewAllLink="/explore/tv-shows"
+            onPreview={(item) => openPreview(item, false)}
           />
         )}
 
-        {/* 5. TOP RATED FILMS */}
         {(topRatedMovies.length > 0 || loading) && (
           <MovieCarouselSection
-            eyebrow="CRITICALLY ACCLAIMED"
-            title="Top Rated Movies"
+            title="Top rated"
             items={topRatedMovies}
             loading={loading}
             viewAllLink="/explore/movies"
+            variant="landscape"
+            onPreview={(item) => openPreview(item, false)}
           />
         )}
 
-        {/* 6. NOW PLAYING IN THEATERS */}
-        {(nowPlayingMovies.length > 0 || loading) && (
-          <MovieCarouselSection
-            eyebrow="NEW RELEASES"
-            title="Now Playing in Theaters"
-            items={nowPlayingMovies}
-            loading={loading}
-            viewAllLink="/explore/movies"
-          />
+        {upcomingMovies.length > 0 && (
+          <ScrollReveal variant="fade-up">
+            <MediaShowcase
+              title="Coming soon"
+              items={upcomingMovies}
+              onPlayTrailer={(item) => openPreview(item, true)}
+            />
+          </ScrollReveal>
         )}
-
-        {/* 7. UPCOMING BLOCKBUSTERS */}
-        {(upcomingMovies.length > 0 || loading) && (
-          <MovieCarouselSection
-            eyebrow="COMING SOON"
-            title="Upcoming Blockbusters"
-            items={upcomingMovies}
-            loading={loading}
-            viewAllLink="/explore/movies"
-          />
-        )}
-
-        {/* 8. GENRE: ACTION */}
-        {(actionMovies.length > 0 || loading) && (
-          <MovieCarouselSection
-            eyebrow="HIGH-OCTANE THRILLS"
-            title="Top Action Movies"
-            items={actionMovies}
-            loading={loading}
-            viewAllLink="/explore/movies?genre=Action"
-          />
-        )}
-
-        {/* 9. GENRE: SCI-FI */}
-        {(sciFiMovies.length > 0 || loading) && (
-          <MovieCarouselSection
-            eyebrow="SPECULATIVE FICTION"
-            title="Top Sci-Fi & Speculative"
-            items={sciFiMovies}
-            loading={loading}
-            viewAllLink="/explore/movies?genre=Sci-Fi"
-          />
-        )}
-
-        {/* Promo Callout Banner */}
-        <section className="cm-promo-banner">
-          <div className="cm-promo-content">
-            <span className="cm-promo-tag">UNLIMITED DISCOVERY</span>
-            <h2>Millions of movies & series.<br />Powered by intelligent AI matching.</h2>
-            <p>Find your next obsession with personalized recommendations and curated collections.</p>
-            <div className="cm-promo-buttons">
-              <Link to="/explore/movies" className="cm-promo-btn primary">
-                Explore All Movies
-              </Link>
-              <Link to="/explore/tv-shows" className="cm-promo-btn secondary">
-                Explore TV Series
-              </Link>
-            </div>
-          </div>
-        </section>
       </main>
 
-      {/* Modern CineMatch Footer */}
       <footer className="cm-footer">
         <div className="cm-footer-inner">
-          <div className="cm-footer-brand">
-            <div className="cm-footer-logo">
-              <div className="cm-logo-icon">
-                <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                  <polygon points="5 3 19 12 5 21 5 3" />
+          <div className="cm-footer-top">
+            <div className="cm-footer-brand">
+              <Link to="/home" className="cm-logo">
+                <svg className="cm-logo-mark" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                  <path d="M5 4.2c0-.9.98-1.46 1.76-.99l13.2 7.8c.76.45.76 1.53 0 1.98l-13.2 7.8C5.98 21.26 5 20.7 5 19.8V4.2z" />
                 </svg>
-              </div>
-              <span className="cm-logo-text">
-                <span className="logo-cine">CINE</span>
-                <span className="logo-match">MATCH</span>
-              </span>
+                <span className="cm-logo-text">
+                  <span className="logo-cue">Cue</span>
+                  <span className="logo-next">Next</span>
+                </span>
+              </Link>
+              <p>Film and series discovery with content-based recommendations.</p>
             </div>
-            <p>The next-generation cinematic discovery and AI recommendation platform.</p>
-          </div>
 
-          <div className="cm-footer-nav">
-            <Link to="/home">Home</Link>
-            <Link to="/explore/movies">Discover</Link>
-            <Link to="/explore/tv-shows">TV Shows</Link>
-            <Link to="/recommendations">AI Recommendations</Link>
-            <Link to="/my-list">My List</Link>
-            <Link to="/profile">Profile</Link>
+            <div className="cm-footer-columns">
+              <div className="cm-footer-col">
+                <h3>Browse</h3>
+                <Link to="/home">Home</Link>
+                <Link to="/explore/movies">Movies</Link>
+                <Link to="/explore/tv-shows">Series</Link>
+                <Link to="/recommendations">For You</Link>
+              </div>
+              <div className="cm-footer-col">
+                <h3>Library</h3>
+                <Link to="/my-list">My List</Link>
+                <Link to="/search">Search</Link>
+                <Link to="/profile">Profile</Link>
+              </div>
+            </div>
           </div>
 
           <div className="cm-footer-bottom">
-            <span>Powered by TMDB API & CineMatch ML Recommendation Engine</span>
-            <span>© 2026 CineMatch. All rights reserved.</span>
+            <span>Metadata by TMDB</span>
+            <span>CueNext</span>
           </div>
         </div>
       </footer>
+
+      {previewState.item && (
+        <QuickViewModal
+          item={previewState.item}
+          autoPlayTrailer={previewState.autoPlay}
+          onClose={() => setPreviewState({ item: null, autoPlay: false })}
+        />
+      )}
     </div>
   );
 }
 
-/* =========================================================
-   STANDARD CAROUSEL SECTION COMPONENT
-   ========================================================= */
 function MovieCarouselSection({
-  eyebrow,
   title,
   items,
   loading = false,
   viewAllLink,
   showMatchScore = false,
+  variant = "poster",
+  onPreview,
 }) {
   const rowRef = useRef(null);
+  const isWide = variant === "landscape";
 
   const scrollLeft = () => {
-    if (rowRef.current) rowRef.current.scrollBy({ left: -480, behavior: "smooth" });
+    if (rowRef.current)
+      rowRef.current.scrollBy({
+        left: -Math.max(480, rowRef.current.clientWidth * 0.78),
+        behavior: "smooth",
+      });
   };
 
   const scrollRight = () => {
-    if (rowRef.current) rowRef.current.scrollBy({ left: 480, behavior: "smooth" });
+    if (rowRef.current)
+      rowRef.current.scrollBy({
+        left: Math.max(480, rowRef.current.clientWidth * 0.78),
+        behavior: "smooth",
+      });
   };
 
   return (
-    <section className="cm-row-section">
+    <ScrollReveal className="cm-row-section" stagger as="section">
       <div className="cm-row-header">
-        <div>
-          {eyebrow && <span className="cm-row-eyebrow">{eyebrow}</span>}
-          <h2 className="cm-row-title">{title}</h2>
-        </div>
+        <h2 className="cm-row-title">{title}</h2>
 
-        <div className="cm-row-controls">
-          {viewAllLink && (
-            <Link to={viewAllLink} className="cm-row-view-all">
-              <span>View All</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="14" height="14">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </Link>
-          )}
-
-          <div className="cm-scroll-btns">
-            <button type="button" className="cm-scroll-btn" onClick={scrollLeft} aria-label="Scroll left">
-              ‹
-            </button>
-            <button type="button" className="cm-scroll-btn" onClick={scrollRight} aria-label="Scroll right">
-              ›
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="cm-carousel-container" ref={rowRef}>
-        {loading ? (
-          <MovieCardSkeleton count={6} />
-        ) : (
-          items.map((movie) => (
-            <div key={`card-${movie.id}`} className="cm-carousel-item">
-              <MovieCard movie={movie} showMatchScore={showMatchScore} />
-            </div>
-          ))
+        {viewAllLink && (
+          <Link to={viewAllLink} className="cm-row-view-all">
+            <span>See all</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width="14" height="14" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </Link>
         )}
       </div>
-    </section>
+
+      <div className="cm-carousel-wrap">
+        <button
+          type="button"
+          className="cm-paddle left"
+          onClick={scrollLeft}
+          aria-label={`Scroll ${title} left`}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" width="22" height="22">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+
+        <div className="cm-carousel-container no-scrollbar" ref={rowRef}>
+          {loading ? (
+            <MovieCardSkeleton count={isWide ? 5 : 8} variant={variant} />
+          ) : (
+            items.map((movie) => (
+              <div
+                key={`card-${movie.id}`}
+                className={isWide ? "cm-carousel-item-wide" : "cm-carousel-item"}
+              >
+                <MovieCard
+                  movie={movie}
+                  showMatchScore={showMatchScore}
+                  variant={variant}
+                  onPreview={onPreview}
+                />
+              </div>
+            ))
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="cm-paddle right"
+          onClick={scrollRight}
+          aria-label={`Scroll ${title} right`}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" width="22" height="22">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+    </ScrollReveal>
   );
 }
 
-/* =========================================================
-   TOP 10 NUMERAL SECTION
-   ========================================================= */
 function Top10Section({ items, loading = false }) {
   const navigate = useNavigate();
   const rowRef = useRef(null);
 
   const scrollLeft = () => {
-    if (rowRef.current) rowRef.current.scrollBy({ left: -450, behavior: "smooth" });
+    if (rowRef.current)
+      rowRef.current.scrollBy({
+        left: -Math.max(480, rowRef.current.clientWidth * 0.78),
+        behavior: "smooth",
+      });
   };
 
   const scrollRight = () => {
-    if (rowRef.current) rowRef.current.scrollBy({ left: 450, behavior: "smooth" });
+    if (rowRef.current)
+      rowRef.current.scrollBy({
+        left: Math.max(480, rowRef.current.clientWidth * 0.78),
+        behavior: "smooth",
+      });
   };
 
   return (
-    <section className="cm-row-section cm-top10-section">
+    <ScrollReveal className="cm-row-section cm-top10-section" stagger as="section">
       <div className="cm-row-header">
-        <div>
-          <span className="cm-row-eyebrow">RANKED TODAY</span>
-          <h2 className="cm-row-title">Top 10 Movies Today</h2>
-        </div>
-
-        <div className="cm-scroll-btns">
-          <button type="button" className="cm-scroll-btn" onClick={scrollLeft} aria-label="Scroll left">
-            ‹
-          </button>
-          <button type="button" className="cm-scroll-btn" onClick={scrollRight} aria-label="Scroll right">
-            ›
-          </button>
-        </div>
+        <h2 className="cm-row-title">Top 10 today</h2>
       </div>
 
-      <div className="cm-carousel-container cm-top10-carousel" ref={rowRef}>
-        {loading ? (
-          <MovieCardSkeleton count={6} />
-        ) : (
-          items.map((item, index) => {
-            const rank = index + 1;
-            const poster =
-              item.poster ||
-              (item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : FALLBACK_POSTER);
-            const title = item.title || item.name || "Untitled";
-            const rating = item.rating ?? item.vote_average;
+      <div className="cm-carousel-wrap">
+        <button
+          type="button"
+          className="cm-paddle left"
+          onClick={scrollLeft}
+          aria-label="Scroll Top 10 left"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" width="22" height="22">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
 
-            return (
-              <div
-                key={`top10-${item.id}-${rank}`}
-                className="cm-top10-card"
-                onClick={() => navigate(`/movie/${item.id}`)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") navigate(`/movie/${item.id}`);
-                }}
-              >
-                <div className="cm-top10-rank">
-                  <span className="cm-top10-numeral">{rank}</span>
-                </div>
+        <div className="cm-carousel-container cm-top10-carousel no-scrollbar" ref={rowRef}>
+          {loading ? (
+            <MovieCardSkeleton count={6} />
+          ) : (
+            items.map((item, index) => {
+              const rank = index + 1;
+              const poster =
+                item.poster ||
+                (item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : FALLBACK_POSTER);
+              const title = item.title || item.name || "Untitled";
 
-                <div className="cm-top10-poster">
-                  <img
-                    src={poster}
-                    alt={title}
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.src = FALLBACK_POSTER;
-                    }}
-                  />
-                  {rating && (
-                    <span className="cm-top10-rating">★ {Number(rating).toFixed(1)}</span>
-                  )}
+              return (
+                <div
+                  key={`top10-${item.id}-${rank}`}
+                  className="cm-top10-card"
+                  onClick={() => navigate(`/movie/${item.id}`)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`#${rank} ${title}`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      navigate(`/movie/${item.id}`);
+                    }
+                  }}
+                >
+                  <span className="cm-top10-numeral tabular-nums" aria-hidden="true">
+                    {rank}
+                  </span>
+
+                  <div className="cm-top10-poster">
+                    <img
+                      src={poster}
+                      alt={title}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.src = FALLBACK_POSTER;
+                      }}
+                    />
+                  </div>
                 </div>
-              </div>
-            );
-          })
-        )}
+              );
+            })
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="cm-paddle right"
+          onClick={scrollRight}
+          aria-label="Scroll Top 10 right"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" width="22" height="22">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
       </div>
-    </section>
+    </ScrollReveal>
   );
 }

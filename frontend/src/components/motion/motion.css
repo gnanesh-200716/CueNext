@@ -1,0 +1,71 @@
+/* =========================================================
+   CUENEXT MOTION — RESTRAINED, PURPOSEFUL
+   ========================================================= */
+
+/* Opacity-only route fade so position: fixed stays pinned cleanly */
+.cm-page-transition {
+  min-height: 100vh;
+  animation: cmPageEnter 260ms var(--ease-smooth);
+}
+
+@keyframes cmPageEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Quiet scroll reveal for rails and sections */
+.cm-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 460ms var(--ease-cinema),
+    transform 460ms var(--ease-cinema);
+}
+
+.cm-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Micro-interaction on My List save toggle */
+@keyframes cmPopBounce {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cm-pop {
+  animation: cmPopBounce 260ms var(--ease-cinema);
+}
+
+.cm-row-view-all svg {
+  transition: transform var(--duration-fast) var(--ease-cinema);
+}
+
+.cm-row-view-all:hover svg {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-page-transition,
+  .cm-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .cm-pop {
+    animation: none !important;
+  }
+}

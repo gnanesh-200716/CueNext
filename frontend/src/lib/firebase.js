@@ -32,11 +32,11 @@ try {
   } else {
     // Graceful fallback dummy objects if env is not configured yet
     console.warn(
-      "[CineMatch] Firebase environment variables not fully configured in .env. Please check frontend/.env.example for required variables."
+      "[CueNext] Firebase environment variables not fully configured in .env. Please check frontend/.env.example for required variables."
     );
   }
 } catch (error) {
-  console.error("[CineMatch] Firebase initialization error:", error);
+  console.error("[CueNext] Firebase initialization error:", error);
 }
 
 export { app, auth, googleProvider };

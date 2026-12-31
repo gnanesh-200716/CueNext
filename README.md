@@ -1,452 +1,110 @@
-\# 🎬 CineMatch
+# CueNext
 
+A movie and TV series discovery web application built with React, Vite, FastAPI, TMDB, and a TF-IDF content-based recommendation engine.
 
+## Features
 
-A movie and TV recommendation web application that helps users discover movies and shows, view detailed information, watch trailers, and receive personalized recommendations.
+- Browse trending, popular, top-rated, and in-theaters movies and series
+- Search movies and TV shows with multi-search filtering
+- Interactive Quick-View preview modal with inline YouTube trailers
+- Content-based recommendations (TF-IDF + cosine similarity)
+- Watchlist ("My List") with local sorting, ratings, and JSON export/import
+- TV show season and episode browser
+- Firebase Authentication and user profile preferences
+- Keyboard shortcuts (`/` to search, `←`/`→` on hero slides, `Esc` to close modals)
+- Dockerized frontend and backend
 
-
-
-\## 🚀 Features
-
-
-
-\* 🎬 Browse movies and TV shows
-
-\* 🔎 Search movies and TV shows
-
-\* ⭐ View movie and TV ratings
-
-\* 📖 View detailed movie information
-
-\* 🎞️ Watch movie trailers
-
-\* 🤖 ML-powered movie recommendations
-
-\* ❤️ User watchlist
-
-\* 👤 User authentication and profiles
-
-\* 📺 TV show seasons and episode information
-
-\* 🔥 Trending and popular content
-
-\* 🎯 Genre-based movie discovery
-
-\* 🐳 Dockerized frontend and backend
-
-
-
-\## 🏗️ Architecture
-
-
+## Architecture
 
 ```text
-
-&#x20;                        CineMatch
-
-&#x20;                            │
-
-&#x20;             ┌──────────────┴──────────────┐
-
-&#x20;             │                             │
-
-&#x20;       React + Vite                   FastAPI
-
-&#x20;        Frontend                     Backend API
-
-&#x20;             │                             │
-
-&#x20;             │                     ┌───────┴────────┐
-
-&#x20;             │                     │                │
-
-&#x20;             │                  TMDB API       ML Engine
-
-&#x20;             │                                      │
-
-&#x20;             │                              TF-IDF / Similarity
-
-&#x20;             │                                      │
-
-&#x20;             └────────────── API ───────────────────┘
-
+CueNext
+├── frontend/   React + Vite web client
+├── backend/    FastAPI REST API + TMDB integration
+└── ml/         TF-IDF & cosine similarity recommendation engine
 ```
 
+## Tech Stack
 
+- **Frontend:** React 19, Vite, React Router, Firebase Auth, CSS
+- **Backend:** Python, FastAPI, Uvicorn, Requests
+- **ML:** Pandas, Scikit-learn (TF-IDF, cosine similarity)
+- **External API:** TMDB API
+- **DevOps:** Docker, Docker Compose
 
-\## 🛠️ Technologies Used
+## Environment Variables
 
+Copy the example files and fill in your own credentials (never commit `.env` files):
 
+1. **Backend (`backend/.env`):** copy `backend/.env.example` and set `TMDB_API_KEY`.
+2. **Frontend (`frontend/.env`):** copy `frontend/.env.example` and set your Firebase credentials (and optional `VITE_API_URL`, e.g. `http://localhost:8000` for local backend development).
 
-\### Frontend
+## Running the Project
 
-
-
-\* React
-
-\* Vite
-
-\* JavaScript
-
-\* CSS
-
-
-
-\### Backend
-
-
-
-\* Python
-
-\* FastAPI
-
-\* Uvicorn
-
-\* Pandas
-
-
-
-\### Machine Learning
-
-
-
-\* Scikit-learn
-
-\* TF-IDF
-
-\* Cosine similarity
-
-\* Movie feature-based recommendation
-
-
-
-\### External API
-
-
-
-\* TMDB API
-
-
-
-\### DevOps
-
-
-
-\* Docker
-
-\* Docker Compose
-
-\* Git
-
-\* GitHub
-
-
-
-\## 🤖 Recommendation System
-
-
-
-CineMatch uses a content-based recommendation approach.
-
-
-
-Movie information is converted into numerical feature representations using \*\*TF-IDF\*\*. Similarity between movies is then calculated using \*\*cosine similarity\*\*.
-
-
-
-The recommendation pipeline is approximately:
-
-
-
-```text
-
-Movie Dataset
-
-&#x20;    ↓
-
-Data Preparation
-
-&#x20;    ↓
-
-Movie Features
-
-&#x20;    ↓
-
-TF-IDF Vectorization
-
-&#x20;    ↓
-
-Cosine Similarity
-
-&#x20;    ↓
-
-Find Similar Movies
-
-&#x20;    ↓
-
-Display Recommendations
-
-```
-
-
-
-This allows the system to recommend movies that are similar to the movie selected by the user.
-
-
-
-\## 🐳 Docker
-
-
-
-CineMatch uses Docker to provide consistent environments for the application services.
-
-
-
-The project contains separate containers for the frontend and backend.
-
-
-
-```text
-
-Docker Compose
-
-&#x20;     │
-
-&#x20;     ├── Frontend Container
-
-&#x20;     │      └── React + Vite
-
-&#x20;     │
-
-&#x20;     └── Backend Container
-
-&#x20;            ├── FastAPI
-
-&#x20;            ├── Python
-
-&#x20;            ├── Pandas
-
-&#x20;            ├── Scikit-learn
-
-&#x20;            └── ML Engine
-
-```
-
-
-
-Docker Compose allows both services to be started together with a single command.
-
-
-
-\## ▶️ Running the Project
-
-
-
-\### Prerequisites
-
-
-
-Install:
-
-
-
-\* Docker Desktop
-
-\* Git
-
-
-
-\### Clone the repository
-
-
+### Option 1: Docker Compose
 
 ```bash
-
-git clone https://github.com/Harishwaran018/CineMatch.git
-
-cd CineMatch
-
+docker compose up --build
 ```
 
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8000
+- Swagger Docs: http://localhost:8000/docs
 
+### Option 2: Run Locally
 
-\### Start CineMatch
-
-
+**Backend:**
 
 ```bash
+cd backend
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source .venv/bin/activate
 
-docker compose up
-
+pip install -r requirements.txt pandas scikit-learn
+uvicorn main:app --reload --port 8000
 ```
 
+> Note: `ml/requirements.txt` pins Python 3.12+ versions (e.g. `numpy==2.5.2`). Installing `pandas scikit-learn` directly works cleanly on Python 3.11+ as well.
 
+**Frontend:**
 
-After the containers start:
-
-
-
-\*\*Frontend:\*\*
-
-
-
-```text
-
-http://localhost:5173
-
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-
-
-\*\*Backend API:\*\*
-
-
+## Project Structure
 
 ```text
-
-http://localhost:8000
-
-```
-
-
-
-FastAPI documentation is available at:
-
-
-
-```text
-
-http://localhost:8000/docs
-
-```
-
-
-
-\### Stop CineMatch
-
-
-
-Press:
-
-
-
-```text
-
-Ctrl + C
-
-```
-
-
-
-\## 📁 Project Structure
-
-
-
-```text
-
-CineMatch/
-
-│
-
+CueNext/
 ├── backend/
-
 │   ├── data/
-
 │   ├── services/
-
 │   ├── tests/
-
+│   ├── .env.example
 │   ├── Dockerfile
-
 │   ├── main.py
-
 │   └── requirements.txt
-
-│
-
 ├── frontend/
-
 │   ├── public/
-
 │   ├── src/
-
+│   ├── .env.example
 │   ├── Dockerfile
-
 │   ├── package.json
-
 │   └── vite.config.js
-
-│
-
 ├── ml/
-
 │   ├── data/
-
+│   │   └── movies_final.csv
 │   ├── src/
-
 │   └── requirements.txt
-
-│
-
 ├── compose.yaml
-
 ├── .gitignore
-
 └── README.md
-
 ```
 
+## Author
 
-
-\## 🔐 Environment Variables
-
-
-
-API credentials should be stored in environment variables and \*\*must not be committed to GitHub\*\*.
-
-
-
-Create the required environment file locally and add your own TMDB API credentials.
-
-
-
-Never publish API keys, passwords, or other secrets in the repository.
-
-
-
-\## 🧪 Testing
-
-
-
-The project contains testing and recommendation verification scripts for checking recommendation quality and similarity calculations.
-
-
-
-\## 🎯 Project Goal
-
-
-
-The goal of CineMatch is to combine a modern web interface, movie metadata, and machine-learning-based recommendations into a single application that makes movie discovery easier.
-
-
-
-\## 👨‍💻 Author
-
-
-
-\*\*Harishwaran\*\*
-
-
-
-GitHub: https://github.com/Harishwaran018
-
-
-
-\---
-
-
-
-⭐ If you find this project interesting, consider giving the repository a star!
-
-
-
+**Harishwaran** — [github.com/Harishwaran018](https://github.com/Harishwaran018)

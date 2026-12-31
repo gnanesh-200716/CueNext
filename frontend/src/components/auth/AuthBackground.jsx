@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { API_URL as API_BASE_URL } from "../../config/api";
 import "./AuthBackground.css";
 
-const API_BASE_URL = "https://cinematch-backend-4e25.onrender.com";
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w342";
 
 // Session memory cache to prevent duplicate fetches across route changes
@@ -115,7 +115,7 @@ export default function AuthBackground() {
           // Use fallback set
           const fallbackSet = FALLBACK_POSTERS.map((p, idx) => ({
             id: `fallback-${idx}`,
-            title: "CineMatch Feature",
+            title: "CueNext Feature",
             url: `${TMDB_IMAGE_BASE}${p}`,
           }));
           cachedPosters = fallbackSet;
@@ -123,7 +123,7 @@ export default function AuthBackground() {
         }
       } catch (err) {
         if (err.name !== "AbortError") {
-          console.warn("[CineMatch] Could not load TMDB poster wall, using ambient fallback:", err);
+          console.warn("[CueNext] Could not load TMDB poster wall, using ambient fallback:", err);
           if (isMounted) setHasError(true);
         }
       }

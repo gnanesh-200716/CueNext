@@ -7,8 +7,8 @@
 
 .cm-spinner-ring {
   border-radius: 50%;
-  border: 2.5px solid rgba(255, 255, 255, 0.2);
-  border-top-color: #e50914;
+  border: 2.5px solid var(--line-strong);
+  border-top-color: var(--accent);
   animation: cmSpin 0.75s infinite linear;
   display: inline-block;
 }
@@ -37,8 +37,8 @@
 }
 
 .cm-spinner-ring.red {
-  border-color: rgba(229, 9, 20, 0.25);
-  border-top-color: #e50914;
+  border-color: var(--accent-soft);
+  border-top-color: var(--accent);
 }
 
 .cm-spinner-text {

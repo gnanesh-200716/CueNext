@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
+import QuickViewModal from "../components/QuickViewModal";
 import { getWatchlist, removeFromWatchlist } from "../utils/watchlist";
 import "./Watchlist.css";
 
@@ -9,6 +10,8 @@ export default function Watchlist() {
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [filter, setFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("added");
+  const [previewItem, setPreviewItem] = useState(null);
 
   useEffect(() => {
     loadList();
@@ -24,14 +27,27 @@ export default function Watchlist() {
   }
 
   const filteredItems = useMemo(() => {
+    let list = items;
     if (filter === "movies") {
-      return items.filter((i) => i.media_type !== "tv" && i.type !== "tv");
+      list = items.filter((i) => i.media_type !== "tv" && i.type !== "tv");
+    } else if (filter === "tv") {
+      list = items.filter((i) => i.media_type === "tv" || i.type === "tv");
     }
-    if (filter === "tv") {
-      return items.filter((i) => i.media_type === "tv" || i.type === "tv");
+
+    if (sortBy === "rating") {
+      return [...list].sort(
+        (a, b) => Number(b.rating ?? b.vote_average ?? 0) - Number(a.rating ?? a.vote_average ?? 0)
+      );
     }
-    return items;
-  }, [items, filter]);
+    if (sortBy === "newest") {
+      return [...list].sort((a, b) => {
+        const ya = Number((a.year || a.release_date || a.first_air_date || "0").toString().slice(0, 4));
+        const yb = Number((b.year || b.release_date || b.first_air_date || "0").toString().slice(0, 4));
+        return yb - ya;
+      });
+    }
+    return list;
+  }, [items, filter, sortBy]);
 
   return (
     <div className="watchlist-page">
@@ -41,9 +57,8 @@ export default function Watchlist() {
         {/* Header */}
         <header className="watchlist-header">
           <div>
-            <span className="watchlist-label">YOUR SAVED LIBRARY</span>
             <h1>My List</h1>
-            <p>Everything you've saved to watch later — movies, series, and recommendations.</p>
+            <p>Saved movies and series to watch later.</p>
           </div>
 
           <div className="watchlist-stats">
@@ -56,27 +71,40 @@ export default function Watchlist() {
         {/* Filter Tabs */}
         {items.length > 0 && (
           <div className="watchlist-filter-bar">
-            <button
-              type="button"
-              className={filter === "all" ? "active" : ""}
-              onClick={() => setFilter("all")}
+            <div className="watchlist-filter-tabs">
+              <button
+                type="button"
+                className={filter === "all" ? "active" : ""}
+                onClick={() => setFilter("all")}
+              >
+                All ({items.length})
+              </button>
+              <button
+                type="button"
+                className={filter === "movies" ? "active" : ""}
+                onClick={() => setFilter("movies")}
+              >
+                Movies ({items.filter((i) => i.media_type !== "tv" && i.type !== "tv").length})
+              </button>
+              <button
+                type="button"
+                className={filter === "tv" ? "active" : ""}
+                onClick={() => setFilter("tv")}
+              >
+                Series ({items.filter((i) => i.media_type === "tv" || i.type === "tv").length})
+              </button>
+            </div>
+
+            <select
+              className="explore-sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort My List"
             >
-              All Titles ({items.length})
-            </button>
-            <button
-              type="button"
-              className={filter === "movies" ? "active" : ""}
-              onClick={() => setFilter("movies")}
-            >
-              Movies ({items.filter((i) => i.media_type !== "tv" && i.type !== "tv").length})
-            </button>
-            <button
-              type="button"
-              className={filter === "tv" ? "active" : ""}
-              onClick={() => setFilter("tv")}
-            >
-              TV Series ({items.filter((i) => i.media_type === "tv" || i.type === "tv").length})
-            </button>
+              <option value="added">Sort: Saved order</option>
+              <option value="rating">Sort: Highest rated</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
           </div>
         )}
 
@@ -114,6 +142,7 @@ export default function Watchlist() {
                 <MovieCard
                   movie={item}
                   onWatchlistChange={() => loadList()}
+                  onPreview={(it) => setPreviewItem(it)}
                 />
                 <button
                   type="button"
@@ -132,6 +161,9 @@ export default function Watchlist() {
           </div>
         )}
       </main>
+      {previewItem && (
+        <QuickViewModal item={previewItem} onClose={() => setPreviewItem(null)} />
+      )}
     </div>
   );
 }

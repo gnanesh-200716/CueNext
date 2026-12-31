@@ -4,12 +4,12 @@ import Navbar from "../components/Navbar";
 import TvSeasonsSection from "../components/TvSeasonsSection";
 import { addToWatchlist, isInWatchlist, removeFromWatchlist } from "../utils/watchlist";
 import { getMovieRating, saveRating } from "../utils/ratings";
+import { API_URL } from "../config/api";
 import "./MovieDetails.css";
 
-const API_URL = "https://cinematch-backend-4e25.onrender.com";
 const FALLBACK_POSTER = "https://via.placeholder.com/500x750?text=No+Poster";
-const FALLBACK_BACKDROP = "https://via.placeholder.com/1920x1080?text=CineMatch";
-const PREFERENCES_KEY = "cinematch_preferences";
+const FALLBACK_BACKDROP = "https://via.placeholder.com/1920x1080?text=CueNext";
+const PREFERENCES_KEY = "cuenext_preferences";
 
 export default function MovieDetails() {
   const { id } = useParams();
@@ -135,7 +135,7 @@ export default function MovieDetails() {
       if (genres.length) params.set("preferred_genres", genres.join(","));
       if (minRating > 0) params.set("min_rating", String(minRating));
 
-      // Call CineMatch Cosine Similarity TV recommendation endpoint
+      // Call CueNext Cosine Similarity TV recommendation endpoint
       const response = await fetch(`${API_URL}/api/recommendations/tv/${itemId}?${params.toString()}`);
       if (response.ok) {
         const data = await response.json();
@@ -258,7 +258,13 @@ export default function MovieDetails() {
       <div className="movie-details-page">
         <Navbar />
         <div className="details-error-state">
-          <div className="error-icon">⚠️</div>
+          <div className="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" width="36" height="36">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
           <h2>Unable to find {isTv ? "show" : "movie"}</h2>
           <p>{error || "The requested title could not be loaded."}</p>
           <button type="button" onClick={() => navigate(isTv ? "/explore/tv-shows" : "/explore/movies")}>
@@ -286,12 +292,12 @@ export default function MovieDetails() {
       <Navbar />
 
       {/* Hero Backdrop Banner */}
-      <section
-        className="details-hero"
-        style={{
-          backgroundImage: `url("${backdrop}")`,
-        }}
-      >
+      <section className="details-hero">
+        <div
+          className="details-hero-parallax-bg"
+          style={{ backgroundImage: `url("${backdrop}")` }}
+          aria-hidden="true"
+        />
         <div className="details-hero-overlay" />
 
         <div className="details-hero-content">
@@ -303,12 +309,10 @@ export default function MovieDetails() {
                 e.currentTarget.src = FALLBACK_POSTER;
               }}
             />
-            <span className="details-media-tag">{isTv ? "TV SERIES" : "MOVIE"}</span>
           </div>
 
           <div className="details-info-box">
             <div className="details-tag-row">
-              <span className="details-kicker">{isTv ? "TELEVISION CATALOG" : "TMDB FEATURE"}</span>
               {rating ? <span className="details-rating-badge">★ {Number(rating).toFixed(1)}</span> : null}
             </div>
 
@@ -469,11 +473,11 @@ export default function MovieDetails() {
           </section>
         )}
 
-        {/* CineMatch Cosine Similarity Recommendations */}
+        {/* CueNext Cosine Similarity Recommendations */}
         {recommendations.length > 0 && (
           <section className="details-section">
             <div className="recs-header">
-              <span className="recs-tag">CINEMATCH COSINE SIMILARITY</span>
+              <span className="recs-tag">Similar titles</span>
               <h2 className="section-title">More Like This</h2>
             </div>
 

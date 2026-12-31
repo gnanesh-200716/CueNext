@@ -80,6 +80,6 @@ for c, sim in zip(candidates, similarities):
 
 ranked.sort(key=lambda x: x["similarity"], reverse=True)
 
-print(f"\n--- CineMatch Cosine Similarity for Movie: {movie_res.get('title')} ---")
+print(f"\n--- CueNext Cosine Similarity for Movie: {movie_res.get('title')} ---")
 for r in ranked[:10]:
     print(f"{r['title']:30} | Cosine Sim: {r['similarity']:.3f} | {r['match_percentage']}% Match | {', '.join(r['genres'][:2])}")

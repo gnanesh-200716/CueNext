@@ -1,11 +1,11 @@
 import "./AuthLoadingScreen.css";
 
-export default function AuthLoadingScreen({ message = "Loading CineMatch..." }) {
+export default function AuthLoadingScreen({ message = "Loading CueNext..." }) {
   return (
     <div className="cm-loading-screen-root" role="status" aria-live="polite">
       <div className="cm-loading-screen-bg" />
       <div className="cm-loading-screen-content">
-        {/* CineMatch Animated Brand Logo */}
+        {/* CueNext Animated Brand Logo */}
         <div className="cm-loading-brand">
           <div className="cm-loading-logo-badge">
             <svg
@@ -19,8 +19,8 @@ export default function AuthLoadingScreen({ message = "Loading CineMatch..." }) 
             </svg>
           </div>
           <div className="cm-loading-logo-text">
-            <span className="logo-cine">CINE</span>
-            <span className="logo-match">MATCH</span>
+            <span className="logo-cue">Cue</span>
+            <span className="logo-next">Next</span>
           </div>
         </div>
 

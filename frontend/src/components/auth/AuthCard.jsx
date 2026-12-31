@@ -6,39 +6,35 @@ export default function AuthCard({
   subtitle,
   children,
   footerContent,
-  showSecurityBadge = true,
 }) {
   const navigate = useNavigate();
 
   return (
     <div className="cm-auth-page-wrapper">
-      {/* Top Header with CineMatch Logo */}
       <header className="cm-auth-header">
         <button
           type="button"
           className="cm-auth-brand-logo"
           onClick={() => navigate("/")}
-          aria-label="CineMatch Home"
+          aria-label="CueNext Home"
         >
-          <span className="cm-auth-logo-badge">
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              width="18"
-              height="18"
-              aria-hidden="true"
-            >
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
-          </span>
+          <svg
+            className="cm-auth-logo-mark"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M5 4.2c0-.9.98-1.46 1.76-.99l13.2 7.8c.76.45.76 1.53 0 1.98l-13.2 7.8C5.98 21.26 5 20.7 5 19.8V4.2z" />
+          </svg>
           <span className="cm-auth-logo-text">
-            <span className="cm-logo-cine">CINE</span>
-            <span className="cm-logo-match">MATCH</span>
+            <span className="cm-logo-cue">Cue</span>
+            <span className="cm-logo-next">Next</span>
           </span>
         </button>
       </header>
 
-      {/* Centered Authentication Card */}
       <main className="cm-auth-main">
         <section className="cm-auth-card-container">
           <div className="cm-auth-card">
@@ -55,16 +51,6 @@ export default function AuthCard({
               <div className="cm-auth-card-footer">{footerContent}</div>
             )}
           </div>
-
-          {showSecurityBadge && (
-            <div className="cm-auth-security-footnote">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14" aria-hidden="true">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-              <span>Your information is protected and secure.</span>
-            </div>
-          )}
         </section>
       </main>
     </div>

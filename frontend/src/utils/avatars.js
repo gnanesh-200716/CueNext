@@ -1,9 +1,9 @@
 /**
- * CineMatch Avatar Catalog & Utilities
+ * CueNext Avatar Catalog & Utilities
  * Provides rich cinematic/anime/superhero vector avatar presets and persistence.
  */
 
-const AVATAR_STORAGE_KEY = "cinematch_user_avatar";
+const AVATAR_STORAGE_KEY = "cuenext_user_avatar";
 
 export const BUILT_IN_AVATARS = [
   {
@@ -281,7 +281,7 @@ export function setUserAvatar(avatarData) {
   try {
     localStorage.setItem(AVATAR_STORAGE_KEY, JSON.stringify(avatarData));
     window.dispatchEvent(
-      new CustomEvent("cinematch_avatar_changed", {
+      new CustomEvent("cuenext_avatar_changed", {
         detail: avatarData,
       })
     );

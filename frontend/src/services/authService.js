@@ -41,7 +41,7 @@ export function mapAuthError(error) {
       return "Google sign-in was cancelled before completion.";
 
     case "auth/popup-blocked":
-      return "The Google sign-in popup was blocked. Please allow popups for CineMatch.";
+      return "The Google sign-in popup was blocked. Please allow popups for CueNext.";
 
     case "auth/cancelled-popup-request":
       return "Only one Google sign-in popup can be open at a time.";

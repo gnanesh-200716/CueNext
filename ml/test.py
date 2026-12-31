@@ -2,4 +2,4 @@ import pandas
 import numpy
 import sklearn
 
-print("CineMatch ML environment is working!")
+print("CueNext ML environment is working!")

@@ -73,7 +73,7 @@ export default function SignUp() {
       await signUp(email.trim(), password, fullName.trim());
       navigate(redirectPath, { replace: true });
     } catch (err) {
-      console.error("[CineMatch] Sign Up error:", err);
+      console.error("[CueNext] Sign Up error:", err);
       setAuthError(mapAuthError(err));
     } finally {
       setSubmitting(false);
@@ -89,7 +89,7 @@ export default function SignUp() {
       await signInWithGoogle();
       navigate(redirectPath, { replace: true });
     } catch (err) {
-      console.error("[CineMatch] Google Sign In error:", err);
+      console.error("[CueNext] Google Sign In error:", err);
       setAuthError(mapAuthError(err));
     } finally {
       setGoogleSubmitting(false);
@@ -102,7 +102,7 @@ export default function SignUp() {
 
       <AuthCard
         title="Sign Up"
-        subtitle="Create your CineMatch streaming account"
+        subtitle="Create your CueNext streaming account"
         footerContent={
           <div className="cm-auth-switch-text">
             <span>Already have an account? </span>
@@ -230,7 +230,7 @@ export default function SignUp() {
             type="submit"
             className="cm-auth-primary-btn"
             disabled={submitting || googleSubmitting}
-            aria-label="Create CineMatch Account"
+            aria-label="Create CueNext Account"
           >
             {submitting ? (
               <LoadingSpinner size="small" color="white" text="Creating account..." />

@@ -279,7 +279,7 @@ def _fetch_paginated_tmdb(endpoint: str, base_params: dict, page: int = 1, limit
     """
     Handles TMDB pagination with support for limit=40 (or other sizes).
     TMDB returns 20 items per page natively.
-    When limit=40, CineMatch page P maps to TMDB pages (2P - 1) and (2P).
+    When limit=40, CueNext page P maps to TMDB pages (2P - 1) and (2P).
     """
     normalizer = _normalize_tmdb_tv if is_tv else _normalize_tmdb_movie
 

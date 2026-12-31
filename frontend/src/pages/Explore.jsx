@@ -3,9 +3,10 @@ import { useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
 import MovieCardSkeleton from "../components/MovieCardSkeleton";
+import QuickViewModal from "../components/QuickViewModal";
+import { API_URL } from "../config/api";
 import "./Explore.css";
 
-const API_URL = "https://cinematch-backend-4e25.onrender.com";
 const MOVIES_PER_PAGE = 40;
 
 const MOVIE_GENRES = [
@@ -47,6 +48,8 @@ export default function Explore() {
   const [activeSearch, setActiveSearch] = useState(initialSearch);
   const [genre, setGenre] = useState(initialGenre);
   const [movies, setMovies] = useState([]);
+  const [sortBy, setSortBy] = useState("default");
+  const [previewItem, setPreviewItem] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
@@ -114,7 +117,7 @@ export default function Explore() {
       setMovies([]);
       setTotalPages(1);
       setTotalMovies(0);
-      setError(err?.message || "Unable to connect to CineMatch server.");
+      setError(err?.message || "Unable to connect to CueNext server.");
     } finally {
       setLoading(false);
     }
@@ -170,6 +173,22 @@ export default function Explore() {
     [genre]
   );
 
+  const sortedMovies = useMemo(() => {
+    if (sortBy === "rating") {
+      return [...movies].sort(
+        (a, b) => Number(b.rating ?? b.vote_average ?? 0) - Number(a.rating ?? a.vote_average ?? 0)
+      );
+    }
+    if (sortBy === "newest") {
+      return [...movies].sort((a, b) => {
+        const ya = Number((a.release_date || a.year || "0").toString().slice(0, 4));
+        const yb = Number((b.release_date || b.year || "0").toString().slice(0, 4));
+        return yb - ya;
+      });
+    }
+    return movies;
+  }, [movies, sortBy]);
+
   return (
     <div className="explore-page">
       <Navbar />
@@ -178,9 +197,8 @@ export default function Explore() {
         {/* Header */}
         <header className="explore-header">
           <div className="explore-header-text">
-            <span className="explore-label">FEATURE FILMS</span>
-            <h1>Explore Movies</h1>
-            <p>Discover thousands of popular films, filtered by genre, title, and release from TMDB.</p>
+            <h1>Movies</h1>
+            <p>Browse popular films by genre or title.</p>
           </div>
 
           {/* Single Search Bar on Explore page */}
@@ -227,19 +245,30 @@ export default function Explore() {
           <div className="results-heading-left">
             <h2>
               {activeSearch
-                ? `Search: "${activeSearch}"`
+                ? `Results for "${activeSearch}"`
                 : currentGenreLabel === "All"
-                ? "Popular Movies"
-                : `${currentGenreLabel} Movies`}
+                ? "Popular movies"
+                : currentGenreLabel}
             </h2>
-            <span className="results-badge">40 per page</span>
           </div>
 
-          {!loading && totalMovies > 0 && (
-            <span className="results-count">
-              {totalMovies.toLocaleString()} {totalMovies === 1 ? "movie" : "movies"} found
-            </span>
-          )}
+          <div className="results-heading-right">
+            {!loading && totalMovies > 0 && (
+              <span className="results-count">
+                {totalMovies.toLocaleString()} {totalMovies === 1 ? "movie" : "movies"}
+              </span>
+            )}
+            <select
+              className="explore-sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort movies"
+            >
+              <option value="default">Sort: Featured</option>
+              <option value="rating">Sort: Highest rated</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
+          </div>
         </div>
 
         {/* Loading State */}
@@ -253,11 +282,17 @@ export default function Explore() {
         {/* Error State */}
         {!loading && error && (
           <div className="explore-message error">
-            <div className="error-icon">⚠️</div>
+            <div className="error-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" width="36" height="36">
+                <circle cx="12" cy="12" r="9" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
             <h3>Unable to load movies</h3>
             <p>{error}</p>
             <button type="button" onClick={() => fetchMovies(activeSearch, genre, page)}>
-              Try Again
+              Try again
             </button>
           </div>
         )}
@@ -266,8 +301,12 @@ export default function Explore() {
         {!loading && !error && movies.length > 0 && (
           <>
             <div className="explore-grid">
-              {movies.map((movie) => (
-                <MovieCard key={`movie-${movie.id}`} movie={{ ...movie, media_type: "movie" }} />
+              {sortedMovies.map((movie) => (
+                <MovieCard
+                  key={`movie-${movie.id}`}
+                  movie={{ ...movie, media_type: "movie" }}
+                  onPreview={(item) => setPreviewItem(item)}
+                />
               ))}
             </div>
 
@@ -306,15 +345,25 @@ export default function Explore() {
         {/* No Results */}
         {!loading && !error && movies.length === 0 && (
           <div className="no-results">
-            <div className="no-results-icon">🎬</div>
+            <div className="no-results-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="40" height="40">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <line x1="7" y1="4" x2="7" y2="20" />
+                <line x1="17" y1="4" x2="17" y2="20" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+              </svg>
+            </div>
             <h3>No movies found</h3>
             <p>Try searching for a different title or select another genre filter above.</p>
             <button type="button" className="no-results-btn" onClick={clearSearch}>
-              Reset Filters
+              Reset filters
             </button>
           </div>
         )}
       </main>
+      {previewItem && (
+        <QuickViewModal item={previewItem} onClose={() => setPreviewItem(null)} />
+      )}
     </div>
   );
 }

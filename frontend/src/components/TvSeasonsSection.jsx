@@ -1,8 +1,8 @@
 import { useEffect, useState, useRef } from "react";
+import { API_URL } from "../config/api";
 import "./TvSeasonsSection.css";
 
-const API_URL = "https://cinematch-backend-4e25.onrender.com";
-const FALLBACK_STILL = "https://via.placeholder.com/640x360?text=CineMatch+Episode";
+const FALLBACK_STILL = "https://via.placeholder.com/640x360?text=CueNext+Episode";
 
 export default function TvSeasonsSection({ tvId, seasons = [], numberOfSeasons, numberOfEpisodes }) {
   // Filter and prepare valid seasons list
@@ -245,7 +245,13 @@ export default function TvSeasonsSection({ tvId, seasons = [], numberOfSeasons, 
       {/* Error State */}
       {!loading && error && (
         <div className="episodes-error-box">
-          <div className="episodes-error-icon">⚠️</div>
+          <div className="episodes-error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" width="34" height="34">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
           <h4>{error}</h4>
           <p>There was an issue fetching episode details from TMDB.</p>
           <button

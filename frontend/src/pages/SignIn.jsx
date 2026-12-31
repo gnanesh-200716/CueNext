@@ -57,7 +57,7 @@ export default function SignIn() {
       await signIn(email.trim(), password);
       navigate(redirectPath, { replace: true });
     } catch (err) {
-      console.error("[CineMatch] Sign In error:", err);
+      console.error("[CueNext] Sign In error:", err);
       setAuthError(mapAuthError(err));
     } finally {
       setSubmitting(false);
@@ -73,7 +73,7 @@ export default function SignIn() {
       await signInWithGoogle();
       navigate(redirectPath, { replace: true });
     } catch (err) {
-      console.error("[CineMatch] Google Sign In error:", err);
+      console.error("[CueNext] Google Sign In error:", err);
       setAuthError(mapAuthError(err));
     } finally {
       setGoogleSubmitting(false);
@@ -88,7 +88,7 @@ export default function SignIn() {
         title="Sign In"
         footerContent={
           <div className="cm-auth-switch-text">
-            <span>New to CineMatch? </span>
+            <span>New to CueNext? </span>
             <Link to="/signup" className="cm-auth-switch-link">
               Sign up now
             </Link>
@@ -181,7 +181,7 @@ export default function SignIn() {
             type="submit"
             className="cm-auth-primary-btn"
             disabled={submitting || googleSubmitting}
-            aria-label="Sign In to CineMatch"
+            aria-label="Sign In to CueNext"
           >
             {submitting ? (
               <LoadingSpinner size="small" color="white" text="Signing in..." />

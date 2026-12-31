@@ -3,9 +3,10 @@ import { useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
 import MovieCardSkeleton from "../components/MovieCardSkeleton";
+import QuickViewModal from "../components/QuickViewModal";
+import { API_URL } from "../config/api";
 import "./Explore.css";
 
-const API_URL = "https://cinematch-backend-4e25.onrender.com";
 const TV_PER_PAGE = 40;
 
 const TV_GENRES = [
@@ -45,6 +46,8 @@ export default function ExploreTVShows() {
   const [activeSearch, setActiveSearch] = useState(initialSearch);
   const [genre, setGenre] = useState(initialGenre);
   const [shows, setShows] = useState([]);
+  const [sortBy, setSortBy] = useState("default");
+  const [previewItem, setPreviewItem] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
@@ -111,7 +114,7 @@ export default function ExploreTVShows() {
       setShows([]);
       setTotalPages(1);
       setTotalShows(0);
-      setError(err?.message || "Unable to connect to CineMatch server.");
+      setError(err?.message || "Unable to connect to CueNext server.");
     } finally {
       setLoading(false);
     }
@@ -167,6 +170,22 @@ export default function ExploreTVShows() {
     [genre]
   );
 
+  const sortedShows = useMemo(() => {
+    if (sortBy === "rating") {
+      return [...shows].sort(
+        (a, b) => Number(b.rating ?? b.vote_average ?? 0) - Number(a.rating ?? a.vote_average ?? 0)
+      );
+    }
+    if (sortBy === "newest") {
+      return [...shows].sort((a, b) => {
+        const ya = Number((a.first_air_date || a.year || "0").toString().slice(0, 4));
+        const yb = Number((b.first_air_date || b.year || "0").toString().slice(0, 4));
+        return yb - ya;
+      });
+    }
+    return shows;
+  }, [shows, sortBy]);
+
   return (
     <div className="explore-page">
       <Navbar />
@@ -175,9 +194,8 @@ export default function ExploreTVShows() {
         {/* Header */}
         <header className="explore-header">
           <div className="explore-header-text">
-            <span className="explore-label">TELEVISION & SERIES</span>
-            <h1>Explore TV Shows</h1>
-            <p>Browse top-rated television series, discover new genres, and stream full season catalogs from TMDB.</p>
+            <h1>Series</h1>
+            <p>Browse top-rated series by genre or title.</p>
           </div>
 
           {/* Single Search Bar on TV Explore page */}
@@ -224,19 +242,30 @@ export default function ExploreTVShows() {
           <div className="results-heading-left">
             <h2>
               {activeSearch
-                ? `Search: "${activeSearch}"`
+                ? `Results for "${activeSearch}"`
                 : currentGenreLabel === "All"
-                ? "Popular TV Shows"
-                : `${currentGenreLabel} Shows`}
+                ? "Popular series"
+                : currentGenreLabel}
             </h2>
-            <span className="results-badge">40 per page</span>
           </div>
 
-          {!loading && totalShows > 0 && (
-            <span className="results-count">
-              {totalShows.toLocaleString()} {totalShows === 1 ? "show" : "shows"} found
-            </span>
-          )}
+          <div className="results-heading-right">
+            {!loading && totalShows > 0 && (
+              <span className="results-count">
+                {totalShows.toLocaleString()} {totalShows === 1 ? "show" : "shows"}
+              </span>
+            )}
+            <select
+              className="explore-sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort TV series"
+            >
+              <option value="default">Sort: Featured</option>
+              <option value="rating">Sort: Highest rated</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
+          </div>
         </div>
 
         {/* Loading State */}
@@ -250,11 +279,17 @@ export default function ExploreTVShows() {
         {/* Error State */}
         {!loading && error && (
           <div className="explore-message error">
-            <div className="error-icon">⚠️</div>
+            <div className="error-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" width="36" height="36">
+                <circle cx="12" cy="12" r="9" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
             <h3>Unable to load TV shows</h3>
             <p>{error}</p>
             <button type="button" onClick={() => fetchShows(activeSearch, genre, page)}>
-              Try Again
+              Try again
             </button>
           </div>
         )}
@@ -263,8 +298,12 @@ export default function ExploreTVShows() {
         {!loading && !error && shows.length > 0 && (
           <>
             <div className="explore-grid">
-              {shows.map((show) => (
-                <MovieCard key={`tv-${show.id}`} movie={{ ...show, media_type: "tv" }} />
+              {sortedShows.map((show) => (
+                <MovieCard
+                  key={`tv-${show.id}`}
+                  movie={{ ...show, media_type: "tv" }}
+                  onPreview={(item) => setPreviewItem(item)}
+                />
               ))}
             </div>
 
@@ -303,15 +342,23 @@ export default function ExploreTVShows() {
         {/* No Results */}
         {!loading && !error && shows.length === 0 && (
           <div className="no-results">
-            <div className="no-results-icon">📺</div>
+            <div className="no-results-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="40" height="40">
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <polyline points="17 2 12 7 7 2" />
+              </svg>
+            </div>
             <h3>No TV shows found</h3>
             <p>Try searching for another series title or select a different genre filter above.</p>
             <button type="button" className="no-results-btn" onClick={clearSearch}>
-              Reset Filters
+              Reset filters
             </button>
           </div>
         )}
       </main>
+      {previewItem && (
+        <QuickViewModal item={previewItem} onClose={() => setPreviewItem(null)} />
+      )}
     </div>
   );
 }

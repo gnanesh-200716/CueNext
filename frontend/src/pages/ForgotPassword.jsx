@@ -45,7 +45,7 @@ export default function ForgotPassword() {
       setSubmittedEmail(email.trim());
       setSuccess(true);
     } catch (err) {
-      console.error("[CineMatch] Password Reset error:", err);
+      console.error("[CueNext] Password Reset error:", err);
       // For security, don't expose if email doesn't exist, but show standard mapping for network errors
       if (err?.code === "auth/user-not-found") {
         setSubmittedEmail(email.trim());
@@ -67,7 +67,7 @@ export default function ForgotPassword() {
         subtitle={
           success
             ? "Password reset email sent"
-            : "Enter the email associated with your CineMatch account"
+            : "Enter the email associated with your CueNext account"
         }
         footerContent={
           <div className="cm-auth-switch-text">

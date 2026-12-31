@@ -1,4 +1,4 @@
-const STORAGE_KEY = "cinematch_ratings";
+const STORAGE_KEY = "cuenext_ratings";
 
 
 export function getRatings() {

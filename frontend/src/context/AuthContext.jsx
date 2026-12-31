@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
         setLoading(false);
       },
       (error) => {
-        console.error("[CineMatch] Auth state listener error:", error);
+        console.error("[CueNext] Auth state listener error:", error);
         setLoading(false);
       }
     );

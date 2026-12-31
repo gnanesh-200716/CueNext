@@ -6,6 +6,8 @@ import {
 } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ToastProvider } from "./context/ToastContext";
+import PageTransition from "./components/motion/PageTransition";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import PublicOnlyRoute from "./components/auth/PublicOnlyRoute";
 import AuthLoadingScreen from "./components/auth/AuthLoadingScreen";
@@ -25,7 +27,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 /**
  * Root Route Handler
  * When opening the app at "/", checks authentication:
- * - Loading: shows CineMatch loading screen (no flash)
+ * - Loading: shows CueNext loading screen (no flash)
  * - Authenticated: directs to /home
  * - Unauthenticated: directs to /login
  */
@@ -33,7 +35,7 @@ function RootRoute() {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <AuthLoadingScreen message="Loading CineMatch..." />;
+    return <AuthLoadingScreen message="Loading CueNext..." />;
   }
 
   if (user) {
@@ -46,8 +48,10 @@ function RootRoute() {
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+      <ToastProvider>
+        <BrowserRouter>
+          <PageTransition>
+            <Routes>
           {/* Root Entry Point */}
           <Route path="/" element={<RootRoute />} />
 
@@ -183,8 +187,10 @@ function App() {
 
           {/* Catch-all Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
+            </Routes>
+          </PageTransition>
+        </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   );
 }

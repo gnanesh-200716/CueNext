@@ -76,8 +76,8 @@ def cached_tmdb_search(title: str):
 # =========================================================
 
 app = FastAPI(
-    title="CineMatch API",
-    description="Backend API for CineMatch",
+    title="CueNext API",
+    description="Backend API for CueNext",
     version="1.0.0",
 )
 
@@ -117,7 +117,7 @@ app.add_middleware(
 def root():
 
     return {
-        "message": "CineMatch API is running",
+        "message": "CueNext API is running",
         "status": "online",
     }
 
@@ -295,7 +295,7 @@ def large_movie_details(
 # =========================================================
 
 # =========================================================
-# CINE MATCH - ML RECOMMENDATIONS (MOVIE & TV)
+# CUENEXT - ML RECOMMENDATIONS (MOVIE & TV)
 # =========================================================
 
 @app.get("/api/recommendations/movie/{movie_id}")
@@ -621,7 +621,7 @@ def startup_event():
 
     print("=" * 60)
 
-    print("             CINEMATCH API")
+    print("             CUENEXT API")
 
     print("=" * 60)
 

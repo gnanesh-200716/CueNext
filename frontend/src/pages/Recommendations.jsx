@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
 import MovieCardSkeleton from "../components/MovieCardSkeleton";
+import { API_URL } from "../config/api";
 import "./Recommendations.css";
 
-const API_URL = "https://cinematch-backend-4e25.onrender.com";
-const PREFERENCES_KEY = "cinematch_preferences";
+const PREFERENCES_KEY = "cuenext_preferences";
 
 const QUICK_PICK_MOVIES = [
   {
@@ -209,7 +209,7 @@ export default function Recommendations() {
       const recs = extractRecommendations(data);
       setRecommendations(recs);
     } catch (err) {
-      console.error("[CineMatch] ML Recommendation Error:", err);
+      console.error("[CueNext] ML Recommendation Error:", err);
       setError("Unable to generate recommendations right now.");
       setRecommendations([]);
     } finally {
@@ -363,7 +363,13 @@ export default function Recommendations() {
                       {item.poster ? (
                         <img src={item.poster} alt={item.title} />
                       ) : (
-                        <div className="sugg-poster-placeholder">🎬</div>
+                        <div className="sugg-poster-placeholder" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="18" height="18" style={{ opacity: 0.4 }}>
+                            <rect x="2" y="4" width="20" height="16" rx="2" />
+                            <line x1="7" y1="4" x2="7" y2="20" />
+                            <line x1="17" y1="4" x2="17" y2="20" />
+                          </svg>
+                        </div>
                       )}
                     </div>
                     <div className="sugg-info">
@@ -417,12 +423,17 @@ export default function Recommendations() {
               {selectedMovie.poster ? (
                 <img src={selectedMovie.poster} alt={selectedMovie.title} />
               ) : (
-                <div className="cm-poster-placeholder">🎬</div>
+                <div className="cm-poster-placeholder" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="28" height="28" style={{ opacity: 0.4 }}>
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <line x1="7" y1="4" x2="7" y2="20" />
+                    <line x1="17" y1="4" x2="17" y2="20" />
+                  </svg>
+                </div>
               )}
             </div>
 
             <div className="cm-selected-movie-info">
-              <span className="cm-selected-badge">CURRENT SELECTION BASIS</span>
               <h2 className="cm-selected-title">{selectedMovie.title}</h2>
 
               <div className="cm-selected-meta-row">
@@ -450,25 +461,17 @@ export default function Recommendations() {
           </section>
         )}
 
-        {/* Algorithm Focus Information Banner */}
         <section className="cm-recs-context-bar">
           <div className="context-left">
-            <div className="context-tag-row">
-              <span className="context-tag">ALGORITHM FOCUS</span>
-              <span className="context-subtag">TF-IDF & COSINE SIMILARITY</span>
-            </div>
             <h3 className="context-title">
-              Because you selected &ldquo;{selectedMovie?.title || "this movie"}&rdquo;
+              Similar to &ldquo;{selectedMovie?.title || "this title"}&rdquo;
             </h3>
-            <p className="context-description">
-              Comparing vector weights across genres (4x), keywords & storylines (2x), and narrative plot summaries (1x).
-            </p>
           </div>
 
           <div className="context-right">
             {userGenres.length > 0 && (
               <div className="taste-affinity-badge">
-                <span>Personalized with your taste in: </span>
+                <span>Tailored to </span>
                 <strong>{userGenres.slice(0, 2).join(", ")}</strong>
               </div>
             )}
@@ -487,7 +490,13 @@ export default function Recommendations() {
           {/* Error State */}
           {!loading && error && (
             <div className="cm-recs-error-card">
-              <div className="error-icon">⚠️</div>
+              <div className="error-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" width="36" height="36">
+                  <circle cx="12" cy="12" r="9" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
               <h3>Unable to generate recommendations right now</h3>
               <p>Please check your connection or try another movie title.</p>
               <button
@@ -510,7 +519,13 @@ export default function Recommendations() {
           {/* Empty State */}
           {!loading && !error && recommendations.length === 0 && (
             <div className="cm-recs-empty-card">
-              <div className="empty-icon">🎬</div>
+              <div className="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="38" height="38" style={{ opacity: 0.5 }}>
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <line x1="7" y1="4" x2="7" y2="20" />
+                  <line x1="17" y1="4" x2="17" y2="20" />
+                </svg>
+              </div>
               <h3>No similar movies found for &ldquo;{selectedMovie?.title}&rdquo;</h3>
               <p>Try searching for a different movie title in the search bar above or choose a quick pick.</p>
             </div>

@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import Navbar from "../components/Navbar";
 import AvatarPickerModal from "../components/AvatarPickerModal";
 import MovieCard from "../components/MovieCard";
 import { getUserAvatar } from "../utils/avatars";
 import { getWatchlist } from "../utils/watchlist";
+import { getRatings } from "../utils/ratings";
 import "./Profile.css";
 
 const GENRES = [
@@ -29,55 +31,71 @@ const GENRES = [
   "Western",
 ];
 
-const STORAGE_KEY = "cinematch_preferences";
-const USER_INFO_KEY = "cinematch_user_info";
+const PREFS_KEY = "cuenext_preferences";
+const USER_INFO_KEY = "cuenext_user_info";
+const WATCHLIST_KEY = "cuenext_watchlist";
+const RATINGS_KEY = "cuenext_ratings";
+
+function readSavedPrefs() {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (!raw) return { genres: [], minRating: 0 };
+    const parsed = JSON.parse(raw);
+    return {
+      genres: Array.isArray(parsed?.genres) ? parsed.genres : [],
+      minRating: Number(parsed?.minRating || 0),
+    };
+  } catch {
+    return { genres: [], minRating: 0 };
+  }
+}
 
 export default function Profile() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, signOut, resetPassword } = useAuth();
+  const { showToast } = useToast();
+  const importInputRef = useRef(null);
 
-  const initialTab = searchParams.get("tab") || "taste";
+  const initialTab = ["preferences", "library", "account"].includes(searchParams.get("tab"))
+    ? searchParams.get("tab")
+    : searchParams.get("tab") === "settings"
+    ? "account"
+    : "preferences";
 
-  const initialName = user?.displayName || user?.email?.split("@")[0] || "CineMatch Member";
+  const [activeTab, setActiveTab] = useState(initialTab);
 
-  // User metadata & edit state
-  const [userName, setUserName] = useState(initialName);
-  const [nameInput, setNameInput] = useState(initialName);
+  // User display name
+  const fallbackName = user?.displayName || user?.email?.split("@")[0] || "Member";
+  const [userName, setUserName] = useState(fallbackName);
+  const [nameInput, setNameInput] = useState(fallbackName);
   const [isEditingName, setIsEditingName] = useState(false);
 
-  // Avatar state & modal
+  // Avatar
   const [avatar, setAvatar] = useState(() => getUserAvatar());
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
 
-  // Active tab: taste, watchlist, stats, settings
-  const [activeTab, setActiveTab] = useState(initialTab);
+  // Real preferences (actually used by Home & Recommendations)
+  const [savedPrefs, setSavedPrefs] = useState(() => readSavedPrefs());
+  const [selectedGenres, setSelectedGenres] = useState(() => savedPrefs.genres);
+  const [minRating, setMinRating] = useState(() => savedPrefs.minRating);
 
-  // Taste preferences
-  const [selectedGenres, setSelectedGenres] = useState([]);
-  const [minRating, setMinRating] = useState(0);
-  const [videoQuality, setVideoQuality] = useState("4k");
-  const [autoplayTrailers, setAutoplayTrailers] = useState(true);
-  const [subtitlesEnabled, setSubtitlesEnabled] = useState(false);
-
-  // Watchlist items
+  // Real library & rating data
   const [watchlistItems, setWatchlistItems] = useState([]);
+  const [ratings, setRatings] = useState([]);
 
-  // Toast feedback
-  const [toastMessage, setToastMessage] = useState("");
-  const [toastType, setToastType] = useState("success");
-
-  // Danger zone modal
-  const [dangerModalOpen, setDangerModalOpen] = useState(false);
+  // Reset confirmation modal
+  const [resetModalOpen, setResetModalOpen] = useState(false);
 
   useEffect(() => {
-    const tabParam = searchParams.get("tab");
-    if (tabParam && ["taste", "watchlist", "stats", "settings"].includes(tabParam)) {
-      setActiveTab(tabParam);
+    const param = searchParams.get("tab");
+    if (param === "settings") {
+      setActiveTab("account");
+    } else if (["preferences", "library", "account"].includes(param)) {
+      setActiveTab(param);
     }
   }, [searchParams]);
 
-  // Load preferences and watchlist
   useEffect(() => {
     try {
       const savedUser = localStorage.getItem(USER_INFO_KEY);
@@ -88,44 +106,51 @@ export default function Profile() {
           setNameInput(parsed.name);
         }
       }
-
-      const savedPrefs = localStorage.getItem(STORAGE_KEY);
-      if (savedPrefs) {
-        const prefs = JSON.parse(savedPrefs);
-        setSelectedGenres(prefs.genres || []);
-        setMinRating(Number(prefs.minRating || 0));
-        if (prefs.videoQuality) setVideoQuality(prefs.videoQuality);
-        if (prefs.autoplayTrailers !== undefined) setAutoplayTrailers(prefs.autoplayTrailers);
-        if (prefs.subtitlesEnabled !== undefined) setSubtitlesEnabled(prefs.subtitlesEnabled);
-      }
-
-      const list = getWatchlist();
-      setWatchlistItems(Array.isArray(list) ? list : []);
+      setWatchlistItems(getWatchlist());
+      setRatings(getRatings());
     } catch (error) {
-      console.error("[CineMatch] Load profile error:", error);
+      console.error("[CueNext] Load profile error:", error);
     }
   }, []);
 
-  // Listen for avatar updates
   useEffect(() => {
     const handleAvatarUpdate = (e) => {
-      if (e?.detail) {
-        setAvatar(e.detail);
-      } else {
-        setAvatar(getUserAvatar());
-      }
+      setAvatar(e?.detail || getUserAvatar());
     };
-    window.addEventListener("cinematch_avatar_changed", handleAvatarUpdate);
-    return () => window.removeEventListener("cinematch_avatar_changed", handleAvatarUpdate);
+    window.addEventListener("cuenext_avatar_changed", handleAvatarUpdate);
+    return () => window.removeEventListener("cuenext_avatar_changed", handleAvatarUpdate);
   }, []);
 
-  function showToast(msg, type = "success") {
-    setToastMessage(msg);
-    setToastType(type);
-    setTimeout(() => {
-      setToastMessage("");
-    }, 3500);
-  }
+  const hasUnsavedPrefs = useMemo(() => {
+    if (Number(minRating) !== Number(savedPrefs.minRating)) return true;
+    if (selectedGenres.length !== savedPrefs.genres.length) return true;
+    const savedSet = new Set(savedPrefs.genres);
+    return selectedGenres.some((g) => !savedSet.has(g));
+  }, [selectedGenres, minRating, savedPrefs]);
+
+  // Real stats computed strictly from local data
+  const libraryStats = useMemo(() => {
+    const movies = watchlistItems.filter((i) => i.media_type !== "tv" && i.type !== "tv").length;
+    const series = watchlistItems.length - movies;
+    const ratedCount = ratings.length;
+    const avgRating =
+      ratedCount > 0
+        ? (ratings.reduce((sum, r) => sum + Number(r.rating || 0), 0) / ratedCount).toFixed(1)
+        : "—";
+    return { total: watchlistItems.length, movies, series, ratedCount, avgRating };
+  }, [watchlistItems, ratings]);
+
+  const userDisplayName = userName || fallbackName;
+  const userEmail = user?.email || "";
+  const userPhoto = user?.photoURL || null;
+  const isGoogleUser = user?.providerData?.some((p) => p.providerId === "google.com");
+  const userInitials =
+    userDisplayName
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "CM";
 
   function handleTabChange(tab) {
     setActiveTab(tab);
@@ -133,43 +158,37 @@ export default function Profile() {
   }
 
   function toggleGenre(genre) {
-    setSelectedGenres((current) => {
-      const next = current.includes(genre)
-        ? current.filter((g) => g !== genre)
-        : [...current, genre];
-      return next;
-    });
+    setSelectedGenres((current) =>
+      current.includes(genre) ? current.filter((g) => g !== genre) : [...current, genre]
+    );
   }
 
   function handleSavePreferences() {
+    const next = { genres: selectedGenres, minRating: Number(minRating) };
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          genres: selectedGenres,
-          minRating: Number(minRating),
-          videoQuality,
-          autoplayTrailers,
-          subtitlesEnabled,
-        })
-      );
-      showToast("Taste profile & streaming preferences saved!");
-    } catch (err) {
-      console.error("Failed to save preferences:", err);
-      showToast("Could not save preferences.", "error");
+      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      setSavedPrefs(next);
+      showToast("Preferences saved", { type: "success" });
+    } catch {
+      showToast("Could not save preferences", { type: "error" });
     }
+  }
+
+  function handleDiscardPreferences() {
+    setSelectedGenres(savedPrefs.genres);
+    setMinRating(savedPrefs.minRating);
   }
 
   function handleNameSubmit(e) {
     e.preventDefault();
-    const trimmed = nameInput.trim() || "CineMatch Member";
+    const trimmed = nameInput.trim() || fallbackName;
     setUserName(trimmed);
     setIsEditingName(false);
     try {
       localStorage.setItem(USER_INFO_KEY, JSON.stringify({ name: trimmed }));
-      showToast("Profile name updated!");
-    } catch (err) {
-      console.error("Failed to save name:", err);
+      showToast("Display name updated", { type: "success" });
+    } catch {
+      showToast("Could not update name", { type: "error" });
     }
   }
 
@@ -177,69 +196,91 @@ export default function Profile() {
     if (!user?.email) return;
     try {
       await resetPassword(user.email);
-      showToast(`Password reset link sent to ${user.email}`);
-    } catch (err) {
-      showToast("Failed to send password reset email.", "error");
+      showToast(`Reset link sent to ${user.email}`, { type: "success" });
+    } catch {
+      showToast("Failed to send reset link", { type: "error" });
     }
+  }
+
+  function handleExportData() {
+    try {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        preferences: readSavedPrefs(),
+        watchlist: getWatchlist(),
+        ratings: getRatings(),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cuenext-library.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Library exported to JSON", { type: "success" });
+    } catch {
+      showToast("Could not export data", { type: "error" });
+    }
+  }
+
+  function handleImportData(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || "{}"));
+        if (Array.isArray(data.watchlist)) {
+          localStorage.setItem(WATCHLIST_KEY, JSON.stringify(data.watchlist));
+          setWatchlistItems(data.watchlist);
+        }
+        if (Array.isArray(data.ratings)) {
+          localStorage.setItem(RATINGS_KEY, JSON.stringify(data.ratings));
+          setRatings(data.ratings);
+        }
+        if (data.preferences && typeof data.preferences === "object") {
+          const prefs = {
+            genres: Array.isArray(data.preferences.genres) ? data.preferences.genres : [],
+            minRating: Number(data.preferences.minRating || 0),
+          };
+          localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+          setSavedPrefs(prefs);
+          setSelectedGenres(prefs.genres);
+          setMinRating(prefs.minRating);
+        }
+        showToast("Library imported", { type: "success" });
+      } catch {
+        showToast("Invalid backup file", { type: "error" });
+      } finally {
+        event.target.value = "";
+      }
+    };
+    reader.readAsText(file);
   }
 
   function handleResetAccountData() {
     try {
-      localStorage.removeItem("cinematch_watchlist");
-      localStorage.removeItem("cinematch_preferences");
-      localStorage.removeItem("cinematch_user_ratings");
+      localStorage.removeItem(WATCHLIST_KEY);
+      localStorage.removeItem(PREFS_KEY);
+      localStorage.removeItem(RATINGS_KEY);
       setWatchlistItems([]);
+      setRatings([]);
+      setSavedPrefs({ genres: [], minRating: 0 });
       setSelectedGenres([]);
-      setDangerModalOpen(false);
-      showToast("All local account data & taste history have been reset.");
-    } catch (err) {
-      showToast("Failed to reset account data.", "error");
+      setMinRating(0);
+      setResetModalOpen(false);
+      showToast("Local library and preferences cleared");
+    } catch {
+      showToast("Could not reset data", { type: "error" });
     }
   }
-
-  const userDisplayName = userName || user?.displayName || user?.email?.split("@")[0] || "CineMatch Member";
-  const userEmail = user?.email || "";
-  const userPhoto = user?.photoURL || null;
-  const isGoogleUser = user?.providerData?.some((p) => p.providerId === "google.com");
-
-  const userInitials = userDisplayName
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase() || "CM";
-
-  // AI Taste Summary
-  const tasteSummary = useMemo(() => {
-    if (!selectedGenres.length) {
-      return "Your taste profile is waiting to be shaped. Select your favorite genres below to unlock customized AI recommendations.";
-    }
-    if (selectedGenres.length === 1) {
-      return `You have an intense affinity for ${selectedGenres[0]} cinema. CineMatch elevates top-tier ${selectedGenres[0]} movies and series in your home feed.`;
-    }
-    if (selectedGenres.length === 2) {
-      return `Your streaming palette is a dynamic fusion of ${selectedGenres[0]} and ${selectedGenres[1]} storytelling.`;
-    }
-    return `Your taste blends ${selectedGenres.slice(0, 3).join(", ")} and ${
-      selectedGenres.length > 3 ? `${selectedGenres.length - 3} other genres` : "more"
-    }. CineMatch delivers high-relevance algorithmic matching based on this profile.`;
-  }, [selectedGenres]);
 
   return (
     <div className="cm-profile-page">
       <Navbar />
 
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className={`cm-toast ${toastType}`} role="alert">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="18" height="18">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
-      {/* Avatar Picker Modal */}
       {avatarModalOpen && (
         <AvatarPickerModal
           currentAvatar={avatar}
@@ -247,16 +288,22 @@ export default function Profile() {
           onSelectAvatar={(newAvatar) => {
             setAvatar(newAvatar);
             setAvatarModalOpen(false);
-            showToast("Avatar updated successfully!");
+            showToast("Avatar updated", { type: "success" });
           }}
         />
       )}
 
       <main className="cm-profile-main">
-        {/* Premium Profile Header Hub */}
-        <section className="cm-profile-header-card">
-          <div className="cm-profile-header-left">
-            <div className="cm-profile-avatar-wrap">
+        {/* Clean Profile Header */}
+        <header className="cm-profile-header">
+          <div className="cm-profile-identity">
+            <button
+              type="button"
+              className="cm-profile-avatar-btn"
+              onClick={() => setAvatarModalOpen(true)}
+              aria-label="Change avatar"
+              title="Change avatar"
+            >
               {userPhoto ? (
                 <img src={userPhoto} alt={userDisplayName} className="cm-profile-avatar-img" />
               ) : avatar?.type === "preset" && avatar?.svg ? (
@@ -267,156 +314,120 @@ export default function Profile() {
               ) : (
                 <div className="cm-profile-avatar-initials">{userInitials}</div>
               )}
-
-              <button
-                type="button"
-                className="cm-avatar-edit-badge"
-                onClick={() => setAvatarModalOpen(true)}
-                aria-label="Change avatar"
-                title="Change avatar"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="14" height="14">
+              <span className="cm-avatar-edit-overlay" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" width="14" height="14">
                   <path d="M12 20h9" />
                   <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
                 </svg>
-              </button>
-            </div>
+              </span>
+            </button>
 
             <div className="cm-profile-info-block">
-              <div className="cm-profile-name-row">
-                {isEditingName ? (
-                  <form onSubmit={handleNameSubmit} className="cm-name-edit-form">
-                    <input
-                      type="text"
-                      value={nameInput}
-                      onChange={(e) => setNameInput(e.target.value)}
-                      className="cm-name-input"
-                      autoFocus
-                    />
-                    <button type="submit" className="cm-name-save-btn">
-                      Save
-                    </button>
-                    <button
-                      type="button"
-                      className="cm-name-cancel-btn"
-                      onClick={() => {
-                        setNameInput(userName);
-                        setIsEditingName(false);
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </form>
-                ) : (
-                  <>
-                    <h1 className="cm-profile-display-name">{userDisplayName}</h1>
-                    <button
-                      type="button"
-                      className="cm-edit-name-btn"
-                      onClick={() => setIsEditingName(true)}
-                      aria-label="Edit display name"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                      </svg>
-                    </button>
-                  </>
-                )}
-              </div>
+              {isEditingName ? (
+                <form onSubmit={handleNameSubmit} className="cm-name-edit-form">
+                  <input
+                    type="text"
+                    value={nameInput}
+                    onChange={(e) => setNameInput(e.target.value)}
+                    className="cm-name-input"
+                    aria-label="Display name"
+                    autoFocus
+                  />
+                  <button type="submit" className="cm-name-save-btn">
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    className="cm-name-cancel-btn"
+                    onClick={() => {
+                      setNameInput(userName);
+                      setIsEditingName(false);
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </form>
+              ) : (
+                <div className="cm-profile-name-row">
+                  <h1 className="cm-profile-display-name">{userDisplayName}</h1>
+                  <button
+                    type="button"
+                    className="cm-edit-name-btn"
+                    onClick={() => setIsEditingName(true)}
+                    aria-label="Edit display name"
+                    title="Edit name"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" width="15" height="15">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>
+                  </button>
+                </div>
+              )}
 
               <div className="cm-profile-email">{userEmail}</div>
-
-              <div className="cm-profile-badges-row">
-                <span className="cm-badge-vip">VIP MEMBER</span>
-                <span className="cm-badge-provider">
-                  {isGoogleUser ? "Google Authenticated" : "Email & Password"}
-                </span>
-                <span className="cm-badge-ai">AI Matching Active</span>
-              </div>
             </div>
           </div>
 
-          <div className="cm-profile-header-right">
-            <button
-              type="button"
-              className="cm-header-avatar-btn"
-              onClick={() => setAvatarModalOpen(true)}
-            >
-              Choose Avatar
-            </button>
+          <div className="cm-profile-quick-stats tabular-nums">
+            <div className="cm-quick-stat">
+              <strong>{libraryStats.total}</strong>
+              <span>Saved</span>
+            </div>
+            <div className="cm-quick-stat">
+              <strong>{libraryStats.ratedCount}</strong>
+              <span>Rated</span>
+            </div>
+            <div className="cm-quick-stat">
+              <strong>{selectedGenres.length}</strong>
+              <span>Genres</span>
+            </div>
           </div>
-        </section>
+        </header>
 
-        {/* Profile Tabs Navigation */}
+        {/* 3 Focused Tabs */}
         <nav className="cm-profile-tabs" aria-label="Profile sections">
           <button
             type="button"
-            className={`cm-profile-tab ${activeTab === "taste" ? "active" : ""}`}
-            onClick={() => handleTabChange("taste")}
+            className={`cm-profile-tab ${activeTab === "preferences" ? "active" : ""}`}
+            onClick={() => handleTabChange("preferences")}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
-            <span>Taste & Preferences</span>
+            Preferences
           </button>
-
           <button
             type="button"
-            className={`cm-profile-tab ${activeTab === "watchlist" ? "active" : ""}`}
-            onClick={() => handleTabChange("watchlist")}
+            className={`cm-profile-tab ${activeTab === "library" ? "active" : ""}`}
+            onClick={() => handleTabChange("library")}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
-              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-            </svg>
-            <span>My List ({watchlistItems.length})</span>
+            Library & ratings
           </button>
-
           <button
             type="button"
-            className={`cm-profile-tab ${activeTab === "stats" ? "active" : ""}`}
-            onClick={() => handleTabChange("stats")}
+            className={`cm-profile-tab ${activeTab === "account" ? "active" : ""}`}
+            onClick={() => handleTabChange("account")}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
-              <line x1="18" y1="20" x2="18" y2="10" />
-              <line x1="12" y1="20" x2="12" y2="4" />
-              <line x1="6" y1="20" x2="6" y2="14" />
-            </svg>
-            <span>Activity & Stats</span>
-          </button>
-
-          <button
-            type="button"
-            className={`cm-profile-tab ${activeTab === "settings" ? "active" : ""}`}
-            onClick={() => handleTabChange("settings")}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-            <span>Account & Security</span>
+            Account
           </button>
         </nav>
 
-        {/* TAB 1: TASTE & PREFERENCES */}
-        {activeTab === "taste" && (
+        {/* TAB 1: PREFERENCES (only controls that actually work) */}
+        {activeTab === "preferences" && (
           <section className="cm-tab-content">
-            {/* AI Summary Card */}
-            <div className="cm-ai-taste-card">
-              <div className="cm-ai-taste-badge">
-                <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                  <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
-                </svg>
-                <span>AI TASTE PROFILE SYNTHESIS</span>
-              </div>
-              <p className="cm-ai-taste-text">{tasteSummary}</p>
-            </div>
-
-            {/* Favorite Genres Selector */}
             <div className="cm-profile-panel">
-              <div className="cm-panel-header">
-                <h3>Favorite Genres & Cinematic Themes</h3>
-                <p>Select the genres that match your mood. Our TF-IDF recommender tunes your suggestions accordingly.</p>
+              <div className="cm-panel-header-row">
+                <div>
+                  <h2>Favorite genres</h2>
+                  <p>Used to tailor recommendations on Home and For You.</p>
+                </div>
+                {selectedGenres.length > 0 && (
+                  <button
+                    type="button"
+                    className="cm-text-link-btn"
+                    onClick={() => setSelectedGenres([])}
+                  >
+                    Clear all
+                  </button>
+                )}
               </div>
 
               <div className="cm-genre-chips-grid">
@@ -429,45 +440,20 @@ export default function Profile() {
                       className={`cm-genre-chip ${isSelected ? "selected" : ""}`}
                       onClick={() => toggleGenre(genre)}
                     >
-                      <span>{genre}</span>
-                      {isSelected && (
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" width="14" height="14">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                      )}
+                      {genre}
                     </button>
                   );
                 })}
               </div>
-            </div>
 
-            {/* Streaming & Playback Preferences */}
-            <div className="cm-profile-panel">
-              <div className="cm-panel-header">
-                <h3>Streaming & Playback Preferences</h3>
-                <p>Customize your viewing quality and playback behavior across CineMatch.</p>
-              </div>
+              <div className="cm-pref-divider" />
 
-              <div className="cm-preferences-grid">
-                <div className="cm-pref-item">
-                  <label htmlFor="video-quality-select">Default Video Quality</label>
-                  <select
-                    id="video-quality-select"
-                    value={videoQuality}
-                    onChange={(e) => setVideoQuality(e.target.value)}
-                    className="cm-select-field"
-                  >
-                    <option value="4k">4K Ultra HD (HDR / Dolby Vision)</option>
-                    <option value="1080p">1080p Full HD</option>
-                    <option value="720p">720p Standard HD</option>
-                    <option value="auto">Auto (Adaptive Bitrate)</option>
-                  </select>
+              <div className="cm-pref-row">
+                <div className="cm-pref-row-copy">
+                  <label htmlFor="min-rating-slider">Minimum rating filter</label>
+                  <p>Prefer higher-rated suggestions in recommendations.</p>
                 </div>
-
-                <div className="cm-pref-item">
-                  <label htmlFor="min-rating-slider">
-                    Minimum Rating Filter ({minRating > 0 ? `★ ${minRating}+` : "All Ratings"})
-                  </label>
+                <div className="cm-slider-group">
                   <input
                     id="min-rating-slider"
                     type="range"
@@ -478,83 +464,94 @@ export default function Profile() {
                     onChange={(e) => setMinRating(Number(e.target.value))}
                     className="cm-range-slider"
                   />
-                </div>
-
-                <div className="cm-pref-toggle-item">
-                  <div>
-                    <strong>Autoplay Movie Trailers</strong>
-                    <p>Preview cinematic video trailers on hover or page load.</p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={autoplayTrailers}
-                    onChange={(e) => setAutoplayTrailers(e.target.checked)}
-                    className="cm-toggle-switch"
-                  />
-                </div>
-
-                <div className="cm-pref-toggle-item">
-                  <div>
-                    <strong>Subtitles & Captions</strong>
-                    <p>Display English subtitles by default for all supported titles.</p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={subtitlesEnabled}
-                    onChange={(e) => setSubtitlesEnabled(e.target.checked)}
-                    className="cm-toggle-switch"
-                  />
+                  <span className="cm-slider-value tabular-nums">
+                    {minRating > 0 ? `${minRating.toFixed(1)}+` : "Any"}
+                  </span>
                 </div>
               </div>
 
               <div className="cm-panel-footer-actions">
-                <button
-                  type="button"
-                  className="cm-primary-save-btn"
-                  onClick={handleSavePreferences}
-                >
-                  Save Taste & Preferences
-                </button>
+                <div className="cm-save-group">
+                  <button
+                    type="button"
+                    className="cm-primary-save-btn"
+                    onClick={handleSavePreferences}
+                    disabled={!hasUnsavedPrefs}
+                  >
+                    Save preferences
+                  </button>
+                  {hasUnsavedPrefs && (
+                    <button
+                      type="button"
+                      className="cm-secondary-btn"
+                      onClick={handleDiscardPreferences}
+                    >
+                      Discard
+                    </button>
+                  )}
+                </div>
+
+                <Link to="/recommendations" className="cm-text-link-btn">
+                  Open recommendations
+                </Link>
               </div>
             </div>
           </section>
         )}
 
-        {/* TAB 2: MY LIST / WATCHLIST */}
-        {activeTab === "watchlist" && (
+        {/* TAB 2: LIBRARY & RATINGS (100% real local data) */}
+        {activeTab === "library" && (
           <section className="cm-tab-content">
+            <div className="cm-stats-cards-grid tabular-nums">
+              <div className="cm-stat-card">
+                <div className="cm-stat-value">{libraryStats.movies}</div>
+                <div className="cm-stat-label">Saved movies</div>
+              </div>
+              <div className="cm-stat-card">
+                <div className="cm-stat-value">{libraryStats.series}</div>
+                <div className="cm-stat-label">Saved series</div>
+              </div>
+              <div className="cm-stat-card">
+                <div className="cm-stat-value">{libraryStats.ratedCount}</div>
+                <div className="cm-stat-label">Titles rated</div>
+              </div>
+              <div className="cm-stat-card">
+                <div className="cm-stat-value">{libraryStats.avgRating}</div>
+                <div className="cm-stat-label">Average rating</div>
+              </div>
+            </div>
+
             <div className="cm-profile-panel">
-              <div className="cm-panel-header">
-                <h3>Your Bookmarked Movies & Series</h3>
-                <p>All the movies and TV shows you&apos;ve saved for movie night.</p>
+              <div className="cm-panel-header-row">
+                <div>
+                  <h2>Recently saved</h2>
+                  <p>Quick access to titles in your watchlist.</p>
+                </div>
+                {watchlistItems.length > 0 && (
+                  <Link to="/my-list" className="cm-text-link-btn">
+                    Manage all ({watchlistItems.length})
+                  </Link>
+                )}
               </div>
 
               {watchlistItems.length === 0 ? (
-                <div className="cm-empty-watchlist-box">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="48" height="48">
-                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                  </svg>
-                  <h4>Your My List is empty</h4>
-                  <p>Browse movies and series, then click the bookmark icon to save titles here.</p>
+                <div className="cm-empty-box">
+                  <p>You haven&apos;t saved any titles yet.</p>
                   <button
                     type="button"
-                    className="cm-empty-explore-btn"
+                    className="cm-primary-save-btn"
                     onClick={() => navigate("/explore/movies")}
                   >
-                    Discover Movies
+                    Browse movies
                   </button>
                 </div>
               ) : (
                 <div className="cm-watchlist-grid">
-                  {watchlistItems.map((movie) => (
+                  {watchlistItems.slice(0, 6).map((movie) => (
                     <MovieCard
-                      key={`watchlist-item-${movie.id}`}
+                      key={`profile-wl-${movie.id}`}
                       movie={movie}
-                      onWatchlistChange={() => {
-                        const updated = getWatchlist();
-                        setWatchlistItems(updated);
-                        showToast("My List updated.");
-                      }}
+                      onWatchlistChange={() => setWatchlistItems(getWatchlist())}
                     />
                   ))}
                 </div>
@@ -563,174 +560,153 @@ export default function Profile() {
           </section>
         )}
 
-        {/* TAB 3: ACTIVITY & STATISTICS */}
-        {activeTab === "stats" && (
-          <section className="cm-tab-content">
-            <div className="cm-stats-cards-grid">
-              <div className="cm-stat-card">
-                <div className="cm-stat-icon">📚</div>
-                <div className="cm-stat-value">{watchlistItems.length}</div>
-                <div className="cm-stat-label">Saved to My List</div>
-              </div>
-
-              <div className="cm-stat-card">
-                <div className="cm-stat-icon">🎯</div>
-                <div className="cm-stat-value">{selectedGenres.length}</div>
-                <div className="cm-stat-label">Preferred Genres</div>
-              </div>
-
-              <div className="cm-stat-card">
-                <div className="cm-stat-icon">★</div>
-                <div className="cm-stat-value">{minRating > 0 ? `${minRating}+` : "Any"}</div>
-                <div className="cm-stat-label">Quality Threshold</div>
-              </div>
-
-              <div className="cm-stat-card">
-                <div className="cm-stat-icon">⚡</div>
-                <div className="cm-stat-value">98%</div>
-                <div className="cm-stat-label">AI Recommender Score</div>
-              </div>
-            </div>
-
-            <div className="cm-profile-panel">
-              <div className="cm-panel-header">
-                <h3>Top Taste Affinities</h3>
-                <p>Your highest engagement genres based on your selected preferences.</p>
-              </div>
-
-              {selectedGenres.length > 0 ? (
-                <div className="cm-affinity-list">
-                  {selectedGenres.map((g, idx) => (
-                    <div key={g} className="cm-affinity-row">
-                      <span className="affinity-name">{g}</span>
-                      <div className="affinity-bar-wrap">
-                        <div
-                          className="affinity-bar-fill"
-                          style={{ width: `${Math.max(35, 100 - idx * 15)}%` }}
-                        />
-                      </div>
-                      <span className="affinity-pct">{Math.max(35, 100 - idx * 15)}%</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="cm-no-data-text">
-                  No genre affinities selected yet. Visit the <strong>Taste & Preferences</strong> tab to set your favorite genres!
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* TAB 4: ACCOUNT & SECURITY */}
-        {activeTab === "settings" && (
+        {/* TAB 3: ACCOUNT & DATA BACKUP */}
+        {activeTab === "account" && (
           <section className="cm-tab-content">
             <div className="cm-profile-panel">
               <div className="cm-panel-header">
-                <h3>Account Details & Authentication</h3>
-                <p>Manage your login credentials and security settings.</p>
+                <h2>Account</h2>
+                <p>Manage your sign-in method and session.</p>
               </div>
 
-              <div className="cm-account-details-grid">
-                <div className="cm-account-field">
-                  <span className="field-label">Email Address</span>
-                  <span className="field-val">{userEmail}</span>
-                </div>
-
-                <div className="cm-account-field">
-                  <span className="field-label">Sign-In Provider</span>
-                  <span className="field-val">
-                    {isGoogleUser ? "Google Single Sign-On" : "Email & Password"}
-                  </span>
-                </div>
-
-                <div className="cm-account-field">
-                  <span className="field-label">Account Status</span>
-                  <span className="field-val active-status">Active & Verified</span>
-                </div>
-              </div>
-
-              {!isGoogleUser && (
-                <div className="cm-password-action-box">
+              <div className="cm-settings-list">
+                <div className="cm-settings-row">
                   <div>
-                    <strong>Change Password</strong>
-                    <p>We will email you a secure link to reset and update your password.</p>
+                    <strong>Email</strong>
+                    <p>{userEmail}</p>
+                  </div>
+                </div>
+
+                <div className="cm-settings-row">
+                  <div>
+                    <strong>Sign-in method</strong>
+                    <p>{isGoogleUser ? "Google" : "Email and password"}</p>
+                  </div>
+                </div>
+
+                {!isGoogleUser && (
+                  <div className="cm-settings-row">
+                    <div>
+                      <strong>Password</strong>
+                      <p>Send a password reset link to your email.</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="cm-secondary-btn"
+                      onClick={handlePasswordReset}
+                    >
+                      Send reset link
+                    </button>
+                  </div>
+                )}
+
+                <div className="cm-settings-row">
+                  <div>
+                    <strong>Session</strong>
+                    <p>Sign out of CueNext on this browser.</p>
                   </div>
                   <button
                     type="button"
-                    className="cm-reset-pwd-btn"
-                    onClick={handlePasswordReset}
+                    className="cm-secondary-btn danger-text"
+                    onClick={async () => {
+                      await signOut();
+                      navigate("/login", { replace: true });
+                    }}
                   >
-                    Send Reset Link
+                    Sign out
                   </button>
                 </div>
-              )}
-
-              <div className="cm-session-box">
-                <div>
-                  <strong>Active Session</strong>
-                  <p>Logged in to CineMatch Web App.</p>
-                </div>
-                <button
-                  type="button"
-                  className="cm-signout-btn"
-                  onClick={async () => {
-                    await signOut();
-                    navigate("/login", { replace: true });
-                  }}
-                >
-                  Sign Out
-                </button>
               </div>
             </div>
 
-            {/* Danger Zone */}
-            <div className="cm-profile-panel danger-panel">
+            <div className="cm-profile-panel">
               <div className="cm-panel-header">
-                <h3 className="danger-title">Danger Zone</h3>
-                <p>Actions that reset your personal watchlists, taste ratings, and custom configurations.</p>
+                <h2>Data & backup</h2>
+                <p>Your watchlist, ratings, and preferences are stored locally in this browser.</p>
               </div>
 
-              <div className="cm-danger-action-row">
-                <div>
-                  <strong>Reset Local Taste History & Watchlist</strong>
-                  <p>Clears all saved movies, preferences, and custom avatars from this device.</p>
+              <div className="cm-settings-list">
+                <div className="cm-settings-row">
+                  <div>
+                    <strong>Export library</strong>
+                    <p>Download your saved titles, ratings, and genre preferences as JSON.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="cm-secondary-btn"
+                    onClick={handleExportData}
+                  >
+                    Export JSON
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="cm-danger-btn"
-                  onClick={() => setDangerModalOpen(true)}
-                >
-                  Reset Data
-                </button>
+
+                <div className="cm-settings-row">
+                  <div>
+                    <strong>Import library</strong>
+                    <p>Restore a previously exported CueNext backup file.</p>
+                  </div>
+                  <input
+                    ref={importInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    onChange={handleImportData}
+                    hidden
+                  />
+                  <button
+                    type="button"
+                    className="cm-secondary-btn"
+                    onClick={() => importInputRef.current?.click()}
+                  >
+                    Import JSON
+                  </button>
+                </div>
+
+                <div className="cm-settings-row">
+                  <div>
+                    <strong>Reset local data</strong>
+                    <p>Clear your saved watchlist, ratings, and genre preferences from this device.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="cm-danger-btn"
+                    onClick={() => setResetModalOpen(true)}
+                  >
+                    Reset data
+                  </button>
+                </div>
               </div>
             </div>
           </section>
         )}
       </main>
 
-      {/* Danger Confirmation Modal */}
-      {dangerModalOpen && (
-        <div className="cm-modal-backdrop" onClick={() => setDangerModalOpen(false)}>
+      {resetModalOpen && (
+        <div
+          className="cm-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Reset local data confirmation"
+          onClick={() => setResetModalOpen(false)}
+        >
           <div className="cm-modal-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>Reset Account Data?</h3>
+            <h3>Reset local data?</h3>
             <p>
-              Are you sure you want to clear your local watchlist, genre affinities, and ratings? This action cannot be undone.
+              This clears your saved watchlist, ratings, and genre preferences from this browser. This cannot be undone.
             </p>
             <div className="cm-modal-actions">
               <button
                 type="button"
-                className="cm-modal-btn cancel"
-                onClick={() => setDangerModalOpen(false)}
+                className="cm-secondary-btn"
+                onClick={() => setResetModalOpen(false)}
               >
                 Cancel
               </button>
               <button
                 type="button"
-                className="cm-modal-btn danger"
+                className="cm-danger-btn solid"
                 onClick={handleResetAccountData}
               >
-                Yes, Reset All
+                Reset
               </button>
             </div>
           </div>

@@ -3,9 +3,9 @@ import { useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import MovieCard from "../components/MovieCard";
 import MovieCardSkeleton from "../components/MovieCardSkeleton";
+import { API_URL } from "../config/api";
 import "./Search.css";
 
-const API_URL = "https://cinematch-backend-4e25.onrender.com";
 const RESULTS_PER_PAGE = 36;
 
 const SUGGESTED_QUERIES = [
@@ -127,7 +127,7 @@ export default function Search() {
       setTotalPages(Number(data?.total_pages) || 1);
       setTotalResults(Number(data?.total_results) || items.length);
     } catch (err) {
-      console.error("[CineMatch] Search error:", err);
+      console.error("[CueNext] Search error:", err);
       setRawResults([]);
       setTotalPages(1);
       setTotalResults(0);
@@ -294,8 +294,14 @@ export default function Search() {
           {/* Error State */}
           {error && (
             <div className="cm-search-error-card">
-              <div className="cm-error-icon">⚠️</div>
-              <h3>Connection Problem</h3>
+              <div className="cm-error-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" width="36" height="36">
+                  <circle cx="12" cy="12" r="9" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
+              <h3>Connection problem</h3>
               <p>{error}</p>
               <button
                 type="button"
